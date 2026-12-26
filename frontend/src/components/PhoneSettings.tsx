@@ -11,7 +11,7 @@ import { UpdateRow, type UpdateState } from './PhoneUpdate';
 
 /**
  * Settings on the phone, laid out like Android's own: a short menu with the current value under
- * each name, every topic on its own page, and "About and help" last. The PC keeps its drawer.
+ * each name, every topic on its own page, and "О программе и помощь" last. The PC keeps its drawer.
  */
 export type SettingsPage = 'menu' | 'ai' | 'gemma' | 'other' | 'pc' | 'voice' | 'talk' | 'look' | 'support' | 'about' | 'help' | 'notes';
 const PARENT: Partial<Record<SettingsPage, SettingsPage>> = { gemma: 'ai', other: 'ai', help: 'about', notes: 'about' };
@@ -19,41 +19,42 @@ const PARENT: Partial<Record<SettingsPage, SettingsPage>> = { gemma: 'ai', other
 export const pageBefore = (page: SettingsPage): SettingsPage | null => (page === 'menu' ? null : PARENT[page] ?? 'menu');
 
 const TITLES: Record<SettingsPage, string> = {
-  menu: 'Settings',
-  ai: 'AI and keys',
-  gemma: 'Gemma on this phone',
-  other: 'Another AI',
-  pc: 'Your PC',
-  voice: 'Voice and language',
-  talk: 'Conversation',
-  look: 'Look and theme',
-  support: 'Support Ultron',
-  about: 'About and help',
-  help: 'What you can say',
-  notes: 'What’s new',
+  menu: 'Настройки',
+  ai: 'ИИ и ключи',
+  gemma: 'Gemma на этом телефоне',
+  other: 'Другой ИИ',
+  pc: 'Ваш компьютер',
+  voice: 'Голос и язык',
+  talk: 'Разговор',
+  look: 'Вид и тема',
+  support: 'Поддержать Ultron',
+  about: 'О программе и помощь',
+  help: 'Что можно сказать',
+  notes: 'Что нового',
 };
 const LANGS: Record<Settings['lang'], string> = {
+  'ru-RU': 'Русский',
   'en-IN': 'English (India)',
   'en-GB': 'English (UK)',
   'en-US': 'English (US)',
-  'hi-IN': 'Hindi',
+  'hi-IN': 'हिन्दी',
   'pt-BR': 'Português (Brasil)',
 };
 type LookId = Settings['orb'] | 'humanoid';
 const LOOKS: [LookId, string, string][] = [
-  ['neural', 'Neural orb', 'The red orb that reacts to everything. Ultron’s own'],
-  ['classic', 'Web orb', 'A glowing web. Lighter, for older phones'],
-  ['humanoid', 'Humanoid', 'The hologram, full screen'],
+  ['neural', 'Нейронный орб', 'Красный орб, который реагирует на всё. Родной вид Ultron'],
+  ['classic', 'Сетчатый орб', 'Светящаяся сетка. Легче — для старых телефонов'],
+  ['humanoid', 'Гуманоид', 'Голограмма на весь экран'],
 ];
 const lookOf = (s: Settings): LookId => (s.look === 'humanoid' ? 'humanoid' : s.orb);
 const HELP: [title: string, text: string, say?: string][] = [
-  ['Talk to it', 'Tap the orb and speak, or type below.', 'What’s the weather in Pune?'],
-  ['Quick commands', 'Alarms, timers, music, volume, calls and opening apps work at once, without an AI key.', 'Set a timer for 10 minutes'],
-  ['Show it something', 'Tap the camera, point it at a menu, a plant or a page, and ask.', 'Translate this'],
-  ['Let it use your apps', 'Tap the crosshair and say the task. Pilot asks before it posts, sends, buys or deletes, and STOP ends it.', 'Open the calculator and work out 5 plus 4'],
-  ['Memory', 'It keeps what you tell it on this phone.', 'Remember that I park on level 3'],
-  ['Change the look', 'Tap the figure at the top, or say it.', 'Humanoid mode'],
-  ['With your PC', 'When it’s linked, your PC gets the commands. Add “on my phone” to do them here.', 'Set an alarm for 7 on my phone'],
+  ['Поговорите с ним', 'Коснитесь орба и говорите или пишите ниже.', 'Какая погода в Москве?'],
+  ['Быстрые команды', 'Будильники, таймеры, музыка, громкость, звонки и запуск приложений работают сразу, без ключа ИИ.', 'Поставь таймер на 10 минут'],
+  ['Покажите ему что-нибудь', 'Нажмите на камеру, наведите на меню, растение или страницу, и спросите.', 'Переведи это'],
+  ['Разрешите ему работать с приложениями', 'Нажмите на прицел и назовите задачу. Пилот спросит перед публикацией, отправкой, покупкой или удалением, а STOP всё завершает.', 'Открой калькулятор и посчитай 5 плюс 4'],
+  ['Память', 'Он хранит то, что вы ему сказали, на этом телефоне.', 'Запомни, что я паркуюсь на 3-м уровне'],
+  ['Смените вид', 'Нажмите на фигуру сверху или скажите это.', 'Режим гуманоида'],
+  ['С вашим компьютером', 'Когда они связаны, команды идут на компьютер. Добавьте «на моём телефоне», чтобы выполнить их здесь.', 'Поставь будильник на 7 на моём телефоне'],
 ];
 
 type Props = {
@@ -94,30 +95,30 @@ export function PhoneSettings(p: Props) {
   const version = p.updates.mine.split('-')[0];
   const found = p.updates.update?.version;
   const male = s.kokoroVoice[1] === 'm';
-  const voiceName = !p.linked || s.engine !== 'browser' ? (male ? 'Male' : 'Female') : 'Phone voice';
+  const voiceName = !p.linked || s.engine !== 'browser' ? (male ? 'Мужской' : 'Женский') : 'Голос телефона';
 
   return (
     <aside ref={body} className="jv-drawer ps" role="dialog" aria-modal="true" aria-labelledby="ps-title">
       <style>{SETUP_CSS + CSS}</style>
       <header className="ps-head">
-        <button className="ph-ico" onClick={() => go(pageBefore(page))} aria-label={page === 'menu' ? 'Close settings' : 'Back'}><ArrowLeft size={24} /></button>
+        <button className="ph-ico" onClick={() => go(pageBefore(page))} aria-label={page === 'menu' ? 'Закрыть настройки' : 'Назад'}><ArrowLeft size={24} /></button>
         <h2 id="ps-title" ref={title} tabIndex={-1}>{TITLES[page]}</h2>
       </header>
       <div className="ps-page" key={page}>
         {page === 'menu' && (
           <>
             <Card>
-              <Row icon={KeyRound} name="AI and keys" now={clouds.join(', ') || (gemma?.state === 'ready' ? 'Gemma on this phone' : 'Add a free key')} onClick={() => go('ai')} />
-              <Row icon={Monitor} name="Your PC" now={link.standalone ? 'Not used' : p.linked ? 'Linked' : link.address && link.key ? 'Not answering' : 'Not linked yet'} onClick={() => go('pc')} />
+              <Row icon={KeyRound} name="ИИ и ключи" now={clouds.join(', ') || (gemma?.state === 'ready' ? 'Gemma на этом телефоне' : 'Добавить бесплатный ключ')} onClick={() => go('ai')} />
+              <Row icon={Monitor} name="Ваш компьютер" now={link.standalone ? 'Не используется' : p.linked ? 'Связан' : link.address && link.key ? 'Не отвечает' : 'Ещё не связан'} onClick={() => go('pc')} />
             </Card>
             <Card>
-              <Row icon={AudioLines} name="Voice and language" now={`${voiceName}, ${LANGS[s.lang]}`} onClick={() => go('voice')} />
-              <Row icon={MessageSquareText} name="Conversation" now={`${s.replyStyle === 'short' ? 'Short' : 'Detailed'} replies${s.callMe ? `, calls you ${s.callMe}` : ''}`} onClick={() => go('talk')} />
-              <Row icon={Palette} name="Look and theme" now={`${LOOKS.find(([l]) => l === lookOf(s))?.[1]}, ${p.accents[s.accent].label}`} onClick={() => go('look')} />
+              <Row icon={AudioLines} name="Голос и язык" now={`${voiceName}, ${LANGS[s.lang]}`} onClick={() => go('voice')} />
+              <Row icon={MessageSquareText} name="Разговор" now={`${s.replyStyle === 'short' ? 'Короткие' : 'Подробные'} ответы${s.callMe ? `, обращается «${s.callMe}»` : ''}`} onClick={() => go('talk')} />
+              <Row icon={Palette} name="Вид и тема" now={`${LOOKS.find(([l]) => l === lookOf(s))?.[1]}, ${p.accents[s.accent].label}`} onClick={() => go('look')} />
             </Card>
             <Card>
-              <Row icon={Heart} name="Support Ultron" now={p.supporter ? `Thank you, ${p.supporter.who}` : 'Ultron is free. Help keep it going'} onClick={() => go('support')} />
-              <Row icon={CircleHelp} name="About and help" now={found ? `Version ${found} is ready for you` : `Version ${version}`} dot={!!found} onClick={() => go('about')} />
+              <Row icon={Heart} name="Поддержать Ultron" now={p.supporter ? `Спасибо, ${p.supporter.who}` : 'Ultron бесплатен. Помогите ему жить'} onClick={() => go('support')} />
+              <Row icon={CircleHelp} name="О программе и помощь" now={found ? `Версия ${found} уже готова` : `Версия ${version}`} dot={!!found} onClick={() => go('about')} />
             </Card>
           </>
         )}
@@ -126,8 +127,8 @@ export function PhoneSettings(p: Props) {
           <>
             <div className="pu ps-pu"><KeyStep link={link} onSave={p.onSave} /></div>
             <Card>
-              <Row name="Gemma on this phone" now={gemma?.state === 'ready' ? 'Ready, works without internet' : 'Private and free, no key. 2.5 GB'} onClick={() => go('gemma')} />
-              <Row name="Another AI" now={link.cloudKey ? 'Key added' : 'Any service with an OpenAI-style address'} onClick={() => go('other')} />
+              <Row name="Gemma на этом телефоне" now={gemma?.state === 'ready' ? 'Готов, работает без интернета' : 'Приватно и бесплатно, без ключа. 2,5 ГБ'} onClick={() => go('gemma')} />
+              <Row name="Другой ИИ" now={link.cloudKey ? 'Ключ добавлен' : 'Любой сервис с адресом в стиле OpenAI'} onClick={() => go('other')} />
             </Card>
           </>
         )}
@@ -139,10 +140,10 @@ export function PhoneSettings(p: Props) {
             <PhoneLinkSettings link={link} linked={p.linked} onChange={p.onLink} onSave={p.onSave} onScan={p.onScan} onForget={p.onForget} />
             {p.linked && (
               <label>
-                Your PC answers with
+                Ваш компьютер отвечает через
                 <select value={s.model} onChange={(e) => update({ model: e.target.value as Settings['model'] })}>
-                  <option value="ultron-free">Cloud first (fast, free)</option>
-                  <option value="qwen3.5:2b">Its own AI only (private, slower)</option>
+                  <option value="ultron-free">Сначала облако (быстро, бесплатно)</option>
+                  <option value="qwen3.5:2b">Только свой ИИ (приватно, медленнее)</option>
                 </select>
               </label>
             )}
@@ -152,64 +153,64 @@ export function PhoneSettings(p: Props) {
         {page === 'voice' && (
           <>
             <label>
-              Language you speak
+              Язык, на котором вы говорите
               <select value={s.lang} onChange={(e) => update({ lang: e.target.value as Settings['lang'] })}>
                 {(Object.keys(LANGS) as Settings['lang'][]).map((l) => <option key={l} value={l}>{LANGS[l]}</option>)}
               </select>
             </label>
             {p.linked && (
               <label>
-                Voice engine
+                Голосовой движок
                 <select value={s.engine} onChange={(e) => update({ engine: e.target.value as Settings['engine'] })}>
-                  <option value="ultron">Ultron (deep, metallic)</option>
-                  <option value="browser">Phone voice (instant)</option>
-                  <option value="kokoro">Kokoro (your PC, about 3 s per sentence)</option>
+                  <option value="ultron">Ultron (глубокий, металлический)</option>
+                  <option value="browser">Голос телефона (мгновенно)</option>
+                  <option value="kokoro">Kokoro (ваш компьютер, ~3 с на предложение)</option>
                 </select>
               </label>
             )}
             {!p.linked ? (
-              <Pick name="Voice" now={male ? 'bm_george' : 'bf_emma'} from={[['bm_george', 'Male'], ['bf_emma', 'Female']]} onPick={(v) => update({ kokoroVoice: v })} />
+              <Pick name="Голос" now={male ? 'bm_george' : 'bf_emma'} from={[['bm_george', 'Мужской'], ['bf_emma', 'Женский']]} onPick={(v) => update({ kokoroVoice: v })} />
             ) : s.engine === 'browser' ? (
               <label>
-                Voice
+                Голос
                 <select value={s.browserVoice} onChange={(e) => update({ browserVoice: e.target.value })}>
-                  <option value="">Auto (best British voice)</option>
+                  <option value="">Авто (лучший русский голос)</option>
                   {p.phoneVoices.filter((v) => /^en/i.test(v.lang)).map((v) => <option key={v.name} value={v.name}>{v.name} · {v.lang}</option>)}
                 </select>
               </label>
             ) : (
               <label>
-                Voice
+                Голос
                 <select value={s.kokoroVoice} onChange={(e) => update({ kokoroVoice: e.target.value })}>
                   {p.pcVoices.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
                 </select>
               </label>
             )}
             <label>
-              <span>Speaking speed <output>{s.rate.toFixed(2)}×</output></span>
+              <span>Скорость речи <output>{s.rate.toFixed(2)}×</output></span>
               <input type="range" min="0.7" max="1.5" step="0.05" value={s.rate} onChange={(e) => update({ rate: Number(e.target.value) })} />
             </label>
             <Card>
-              <Switch name="Say “Ultron” to start" now="Follow-ups within 30 seconds don’t need it" on={s.wakeWord} onFlip={(on) => update({ wakeWord: on })} />
+              <Switch name="Скажите «Ultron», чтобы начать" now="Уточнения в течение 30 секунд не требуют этого" on={s.wakeWord} onFlip={(on) => update({ wakeWord: on })} />
             </Card>
           </>
         )}
 
         {page === 'talk' && (
           <>
-            <Pick name="Replies" now={s.replyStyle} from={[['short', 'Short'], ['detailed', 'Detailed']]} onPick={(v) => update({ replyStyle: v })} />
+            <Pick name="Ответы" now={s.replyStyle} from={[['short', 'Короткие'], ['detailed', 'Подробные']]} onPick={(v) => update({ replyStyle: v })} />
             <label>
-              Ultron calls you
+              Ultron обращается к вам
               <input value={s.callMe} onChange={(e) => update({ callMe: e.target.value })} placeholder="sir" />
             </label>
             <label>
-              Who made it, when someone asks
-              <input value={s.creator} onChange={(e) => update({ creator: e.target.value })} placeholder="Your name" />
-              <small>Stays on this phone.</small>
+              Кто его создал, если спросят
+              <input value={s.creator} onChange={(e) => update({ creator: e.target.value })} placeholder="Ваше имя" />
+              <small>Остаётся на этом телефоне.</small>
             </label>
             {p.adhd !== null && (
               <Card>
-                <Switch name="ADHD mode" now="Short answers, the next step first, one step at a time. Kept on your PC" on={p.adhd} onFlip={p.onAdhd} />
+                <Switch name="Режим ADHD" now="Короткие ответы, сначала следующий шаг, по одному шагу. Хранится на компьютере" on={p.adhd} onFlip={p.onAdhd} />
               </Card>
             )}
           </>
@@ -218,7 +219,7 @@ export function PhoneSettings(p: Props) {
         {page === 'look' && (
           <>
             <fieldset>
-              <legend>Your default look</legend>
+              <legend>Ваш вид по умолчанию</legend>
               <Card>
                 {LOOKS.map(([l, name, about]) => (
                   <label key={l} className="ps-row">
@@ -228,9 +229,9 @@ export function PhoneSettings(p: Props) {
                 ))}
               </Card>
             </fieldset>
-            <p className="jv-hint">Ultron opens with this one. Say “humanoid mode” or “orb mode”, or tap the figure at the top, to change it for now.</p>
+            <p className="jv-hint">Ultron открывается с этим видом. Скажите «режим гуманоида» или «режим орба», или нажмите на фигуру сверху, чтобы сменить его сейчас.</p>
             <fieldset>
-              <legend>Colour <output>{p.accents[s.accent].label}</output></legend>
+              <legend>Цвет <output>{p.accents[s.accent].label}</output></legend>
               <div className="jv-swatches">
                 {(Object.keys(p.accents) as Settings['accent'][]).map((k) => (
                   <button key={k} className={s.accent === k ? 'on' : ''} style={{ '--sw': p.accents[k].c } as CSSProperties} onClick={() => update({ accent: k })} aria-label={p.accents[k].label} aria-pressed={s.accent === k} />
@@ -246,10 +247,10 @@ export function PhoneSettings(p: Props) {
           <>
             <UpdateRow s={p.updates} />
             <Card>
-              <Row name="What’s new" now="What changed in each version" onClick={() => go('notes')} />
-              <Row name="What you can say" now="Examples for everything Ultron does" onClick={() => go('help')} />
+              <Row name="Что нового" now="Что изменилось в каждой версии" onClick={() => go('notes')} />
+              <Row name="Что можно сказать" now="Примеры всего, что умеет Ultron" onClick={() => go('help')} />
             </Card>
-            <Links from={[['problem', 'Report a problem', 'Opens GitHub. Never post your AI keys'], ['privacy', 'Privacy', 'What leaves your phone, and where it goes'], ['star', 'Source code', 'Open source, by Nitish and contributors'], ['credits', 'Credits', 'The projects Pilot builds on']]} />
+            <Links from={[['problem', 'Сообщить о проблеме', 'Открывает GitHub. Никогда не публикуйте ключи ИИ'], ['privacy', 'Приватность', 'Что покидает телефон и куда уходит'], ['star', 'Исходный код', 'Открытый код от Nitish и участников'], ['credits', 'Благодарности', 'Проекты, на которых построен Пилот']]} />
             <Reset onReset={p.onReset} />
           </>
         )}
@@ -268,11 +269,11 @@ export function PhoneSettings(p: Props) {
           <>
             {NOTES.map((n) => (
               <section key={n.version} aria-labelledby={`v${n.version}`}>
-                <h3 id={`v${n.version}`}>Version {n.version}{n.version === version && <small>You have this one</small>}</h3>
+                <h3 id={`v${n.version}`}>Версия {n.version}{n.version === version && <small>У вас эта версия</small>}</h3>
                 <Card><Changes notes={n} /></Card>
               </section>
             ))}
-            <Links from={[['releases', 'All versions', 'On GitHub']]} />
+            <Links from={[['releases', 'Все версии', 'На GitHub']]} />
           </>
         )}
       </div>
@@ -286,9 +287,9 @@ export function WhatsNew({ notes, onClose }: { notes: Notes; onClose: () => void
     <div className="ph-scrim up-over" onClick={onClose}>
       <style>{CSS}</style>
       <section className="ph-sheet ps-new" role="dialog" aria-modal="true" aria-labelledby="ps-new" onClick={(e) => e.stopPropagation()}>
-        <h2 id="ps-new">What’s new in {notes.version}</h2>
-        <div className="ps-scroll" tabIndex={0} role="group" aria-label="Changes"><Changes notes={notes} /></div>
-        <button className="ph-start" autoFocus onClick={onClose}>Got it</button>
+        <h2 id="ps-new">Что нового в {notes.version}</h2>
+        <div className="ps-scroll" tabIndex={0} role="group" aria-label="Изменения"><Changes notes={notes} /></div>
+        <button className="ph-start" autoFocus onClick={onClose}>Понятно</button>
       </section>
     </div>
   );
@@ -345,14 +346,14 @@ function Reset({ onReset }: { onReset: () => void }) {
   if (step !== 'ask')
     return (
       <>
-        <button className="jv-reset" onClick={() => setStep('ask')}>Reset settings</button>
-        {step && <p className="jv-hint" role="status">Done. Everything is back to how it came.</p>}
+        <button className="jv-reset" onClick={() => setStep('ask')}>Сбросить настройки</button>
+        {step && <p className="jv-hint" role="status">Готово. Всё вернулось к исходному виду.</p>}
       </>
     );
   return (
-    <div className="ps-ask" role="alertdialog" aria-label="Reset settings?">
-      <p>Voice, language, conversation, look and colour go back to how they came. Your AI keys, PC link and memory stay.</p>
-      <button className="jv-reset jv-go" onClick={() => (onReset(), setStep('done'))}>Yes, reset</button>
+    <div className="ps-ask" role="alertdialog" aria-label="Сбросить настройки?">
+      <p>Голос, язык, разговор, вид и цвет вернутся к исходным. Ключи ИИ, связь с компьютером и память останутся.</p>
+      <button className="jv-reset jv-go" onClick={() => (onReset(), setStep('done'))}>Да, сбросить</button>
       <button className="jv-reset" autoFocus onClick={() => setStep('')}>Cancel</button>
     </div>
   );
@@ -363,19 +364,19 @@ function Support({ supporter, onKey, onSupport }: { supporter: Props['supporter'
   const [bad, setBad] = useState(false);
   return (
     <>
-      <p className="jv-hint">Ultron is free and open source. A small tip pays for the time that goes into it.</p>
-      <button className="jv-reset jv-go" onClick={onSupport}>Support Ultron</button>
+      <p className="jv-hint">Ultron бесплатен и открыт. Небольшая поддержка оплачивает время, которое в него вложено.</p>
+      <button className="jv-reset jv-go" onClick={onSupport}>Поддержать Ultron</button>
       {supporter ? (
-        <p className="jv-hint">Thank you, {supporter.who}. New features reach you first{supporter.exp < '2090' ? `, until ${supporter.exp}` : ''}.</p>
+        <p className="jv-hint">Спасибо, {supporter.who}. Новые функции приходят к вам первыми{supporter.exp < '2090' ? `, до ${supporter.exp}` : ''}.</p>
       ) : (
         <form onSubmit={(e) => (e.preventDefault(), void onKey(key).then((ok) => setBad(!ok)))}>
           <label>
-            Supporter key
+            Ключ поддержки
             <input value={key} onChange={(e) => (setKey(e.target.value), setBad(false))} placeholder="PRO1...." spellCheck={false} autoCapitalize="none" />
           </label>
-          <button className="jv-reset" disabled={!key.trim()}>Add key</button>
+          <button className="jv-reset" disabled={!key.trim()}>Добавить ключ</button>
           <p className="jv-hint" role="status">
-            {bad ? 'That key is not valid, or it has run out.' : 'Supporters get new features about six weeks before everyone else. Everything else stays free.'}
+            {bad ? 'Ключ недействителен или закончился.' : 'Поддерживающие получают новые функции примерно на шесть недель раньше остальных. Всё остальное остаётся бесплатным.'}
           </p>
         </form>
       )}

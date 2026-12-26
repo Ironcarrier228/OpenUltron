@@ -16,7 +16,7 @@ export function LinkQr({ address, pairKey }: { address: string; pairKey: string 
   }, [address, pairKey]);
   if (!path) return null;
   return (
-    <svg viewBox="0 0 45 45" role="img" aria-label="QR code that links your phone" shapeRendering="crispEdges" style={{ width: 220, maxWidth: '100%', borderRadius: 12, background: '#fff' }}>
+    <svg viewBox="0 0 45 45" role="img" aria-label="QR-код для привязки телефона" shapeRendering="crispEdges" style={{ width: 220, maxWidth: '100%', borderRadius: 12, background: '#fff' }}>
       <path d={path} fill="#000" />
     </svg>
   );
@@ -27,7 +27,7 @@ export function validateManualLink(addressRaw: string, keyRaw: string): { addres
   const address = parseTailnetAddress(addressRaw);
   if (!address) return { error: 'Use the https://…ts.net address shown on your PC.' };
   const key = keyRaw.trim();
-  if (!key) return { error: 'Enter the pairing key shown on your PC.' };
+  if (!key) return { error: 'Введите ключ сопряжения, показанный на компьютере.' };
   return { address, key };
 }
 
@@ -61,44 +61,44 @@ export function PhoneLinkSettings(p: {
   };
   return (
     <>
-      <div className="ph-tabs pl-mode" role="group" aria-label="How Ultron runs">
-        <button aria-pressed={link.standalone} onClick={() => p.onSave({ ...link, standalone: true })}>Standalone</button>
-        <button aria-pressed={!link.standalone} onClick={() => p.onSave({ ...link, standalone: false })}>Linked to my PC</button>
+      <div className="ph-tabs pl-mode" role="group" aria-label="Как работает Ultron">
+        <button aria-pressed={link.standalone} onClick={() => p.onSave({ ...link, standalone: true })}>Автономно</button>
+        <button aria-pressed={!link.standalone} onClick={() => p.onSave({ ...link, standalone: false })}>Связан с компьютером</button>
       </div>
       {link.standalone ? (
-        <p className="jv-hint">Ultron runs on this phone alone.</p>
+        <p className="jv-hint">Ultron работает только на этом телефоне.</p>
       ) : (
         <>
           <p className="jv-hint" role="status">
             {p.linked
-              ? `Linked to ${link.address.replace('https://', '')}. Same brain, tools and chat as your PC.`
+              ? `Связано с ${link.address.replace('https://', '')}. Тот же мозг, инструменты и чат, что на компьютере.`
               : paired
-                ? 'Your PC isn’t answering, so Ultron runs on this phone until it does.'
-                : 'On your PC, open Ultron, then Settings, Phone, Pair my phone. Scan the code it shows.'}
+                ? 'Компьютер не отвечает, поэтому Ultron работает на телефоне, пока не ответит.'
+                : 'На компьютере откройте Ultron → Настройки → Телефон → Сопряжение телефона. Отсканируйте показанный код.'}
           </p>
           <button className="jv-reset jv-go" onClick={p.onScan}>
-            <ScanLine size={18} aria-hidden /> {paired ? 'Scan a new code' : 'Scan the QR code'}
+            <ScanLine size={18} aria-hidden /> {paired ? 'Сканировать новый код' : 'Сканировать QR-код'}
           </button>
           <details>
-            <summary>Type it in instead</summary>
+            <summary>Ввести вручную</summary>
             <label>
-              PC address (Tailscale)
+              Адрес компьютера (Tailscale)
               <input {...field('address')} placeholder="https://my-pc.tail1234.ts.net" autoCapitalize="none" />
             </label>
             <label>
-              Pairing key (from the PC)
+              Ключ сопряжения (с компьютера)
               <input type="password" {...field('key')} />
             </label>
-            <button className="jv-reset" onClick={saveManual}>Save and connect</button>
+            <button className="jv-reset" onClick={saveManual}>Сохранить и подключиться</button>
             {linkError && <p className="jv-hint" role="alert">{linkError}</p>}
           </details>
-          {paired && <button className="jv-reset" onClick={p.onForget}>Forget this PC and its AI keys</button>}
+          {paired && <button className="jv-reset" onClick={p.onForget}>Забыть этот компьютер и его ключи ИИ</button>}
         </>
       )}
       <p className="jv-hint">
         {clouds.length
-          ? `Without the PC: ${clouds.join(', ')}${hasPcKeys ? ' (keys copied from your PC)' : ''}.`
-          : 'Without the PC, Ultron needs a free AI key or Gemma on this phone.'}
+          ? `Без компьютера: ${clouds.join(', ')}${hasPcKeys ? ' (ключи скопированы с компьютера)' : ''}.`
+          : 'Без компьютера Ultron нужен бесплатный ключ ИИ или Gemma на телефоне.'}
       </p>
     </>
   );
@@ -113,20 +113,20 @@ export function OtherAi({ link, onChange, onSave }: { link: PhoneLink; onChange:
   });
   return (
     <>
-      <p className="jv-hint">For any AI service with an OpenAI-style address. Your key stays on this phone and goes only to that address.</p>
+      <p className="jv-hint">Для любого ИИ-сервиса с адресом в стиле OpenAI. Ключ остаётся на телефоне и отправляется только по этому адресу.</p>
       <label>
-        API key
+        Ключ API
         <input type="password" {...field('cloudKey')} autoComplete="off" />
       </label>
       <label>
-        Model
+        Модель
         <input {...field('cloudModel')} autoCapitalize="none" />
       </label>
       <label>
-        API address
+        Адрес API
         <input {...field('cloudBase')} autoCapitalize="none" />
       </label>
-      <button className="jv-reset jv-go" onClick={() => (onSave(link), setSaved(true))}>Save</button>
+      <button className="jv-reset jv-go" onClick={() => (onSave(link), setSaved(true))}>Сохранить</button>
       <p className="jv-hint" role="status">
         {saved ? 'Saved. ' : ''}It may cost you, so it stays off until you switch it on under AI and keys.
       </p>
@@ -158,12 +158,12 @@ export function PhoneScan({ onLink, onExit }: { onLink: (l: { address: string; k
           if (text) {
             const l = readLinkCode(text);
             if (l) return setFound(l);
-            setNote('That isn’t an Ultron code. On your PC: Settings, Phone, Pair my phone.');
+            setNote('Это не код Ultron. На компьютере: Настройки → Телефон → Сопряжение телефона.');
           }
           await new Promise((r) => setTimeout(r, 250));
         }
       } catch (e) {
-        if (!dead) setNote((e as Error).name === 'NotAllowedError' ? 'Ultron needs the camera. Allow it in Android Settings, Apps, Ultron, Permissions.' : 'The scanner didn’t start. Choose “Type it in instead”.');
+        if (!dead) setNote((e as Error).name === 'NotAllowedError' ? 'Ultron нужна камера. Разрешите её: Настройки Android → Приложения → Ultron → Разрешения.' : 'Сканер не запустился. Выберите «Ввести вручную».');
       }
     })();
     return () => {
@@ -173,19 +173,19 @@ export function PhoneScan({ onLink, onExit }: { onLink: (l: { address: string; k
   }, [found]);
 
   return (
-    <div className="pv pl-scan" role="dialog" aria-label="Scan the code on your PC">
+    <div className="pv pl-scan" role="dialog" aria-label="Отсканируйте код на компьютере">
       <video ref={video} className="pv-cam" muted playsInline />
       <div className="pv-frame" aria-hidden><i /><i /><i /><i /></div>
       <header className="pv-top">
-        <button className="ph-ico" onClick={onExit} aria-label="Close the scanner"><X size={24} /></button>
-        <b>Scan your PC’s code</b>
+        <button className="ph-ico" onClick={onExit} aria-label="Закрыть сканер"><X size={24} /></button>
+        <b>Сканировать код компьютера</b>
       </header>
       {found ? (
-        <section className="pl-ask" role="alertdialog" aria-label="Link this phone?">
-          <h3>Link to this PC?</h3>
+        <section className="pl-ask" role="alertdialog" aria-label="Связать этот телефон?">
+          <h3>Связать с этим компьютером?</h3>
           <p>{found.address.replace('https://', '')}</p>
-          <p>Ultron will use this PC’s brain and tools, share its chat, and copy its AI keys to this phone. Say yes only if it’s yours.</p>
-          <button className="jv-reset jv-go" onClick={() => onLink(found)}>Yes, link it</button>
+          <p>Ultron будет использовать мозг и инструменты этого компьютера, общий чат и скопирует его ключи ИИ на телефон. Соглашайтесь, только если это ваш компьютер.</p>
+          <button className="jv-reset jv-go" onClick={() => onLink(found)}>Да, связать</button>
           <button className="jv-reset" onClick={onExit}>No</button>
         </section>
       ) : (

@@ -33,7 +33,7 @@ describe('Phone security UI', () => {
       error: 'Use the https://…ts.net address shown on your PC.',
     });
     expect(validateManualLink('https://my-pc.tail1.ts.net/', '  ')).toEqual({
-      error: 'Enter the pairing key shown on your PC.',
+      error: 'Введите ключ сопряжения, показанный на компьютере.',
     });
     expect(validateManualLink('HTTPS://MY-PC.TAIL1.TS.NET/', ' pair-key-1234 ')).toEqual({
       address: 'https://my-pc.tail1.ts.net',
@@ -47,14 +47,14 @@ describe('Phone security UI', () => {
     const withoutCopied = renderToStaticMarkup(
       <PhoneLinkSettings link={base} linked={false} onChange={vi.fn()} onSave={vi.fn()} onScan={vi.fn()} onForget={vi.fn()} />,
     );
-    expect(withoutCopied).toContain('Without the PC: NVIDIA.');
-    expect(withoutCopied).not.toContain('keys copied from your PC');
+    expect(withoutCopied).toContain('Без компьютера: NVIDIA.');
+    expect(withoutCopied).not.toContain('ключи скопированы с компьютера');
 
     localStorage.setItem('ultron.phone.pckeys', JSON.stringify({ nvidia: 'pc-nv', paid_available: ['claude'] }));
     const withCopied = renderToStaticMarkup(
       <PhoneLinkSettings link={base} linked={false} onChange={vi.fn()} onSave={vi.fn()} onScan={vi.fn()} onForget={vi.fn()} />,
     );
-    expect(withCopied).toContain('keys copied from your PC');
+    expect(withCopied).toContain('ключи скопированы с компьютера');
   });
 
   it('offers uncopied PC paid providers as Key on your PC, off without copying their secret yet', () => {
@@ -62,7 +62,7 @@ describe('Phone security UI', () => {
     const html = renderToStaticMarkup(
       <PhoneSetup link={loadLink()} step="key" onStep={vi.fn()} onSave={vi.fn()} onScan={vi.fn()} onClose={vi.fn()} />,
     );
-    expect(html).toContain('Key on your PC, off');
+    expect(html).toContain('Ключ на компьютере, выкл');
     expect(html).not.toContain('Key from your PC');
   });
 });

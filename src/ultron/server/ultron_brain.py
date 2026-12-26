@@ -119,29 +119,48 @@ LOCAL_MODEL = os.environ.get("OMNIROUTE_LOCAL_FALLBACK", "qwen3.5:2b")
 _YES = re.compile(
     rf"^\s*({languages.phrases('yes')})\b[\s.!,]*"
     # Up to two polite words, so "yes, please, Ultron" is long enough for Voice ID.
-    r"((please|sir|ultron)[\s.!,]*){0,2}$",
+    r"((please|sir|ultron|пожалуйста|сэр|ультрон)[\s.!,]*){0,2}$",
     re.I,
 )
 _NO = re.compile(rf"^\s*({languages.phrases('no')})\b", re.I)
-_YES_AND = re.compile(rf"^\s*({languages.phrases('yes_and')})\b[\s,.!]*(.*)$", re.I)
-_YES_FILLER = set("the it that this please now app ultron sir and".split())
+# A named group for what follows the yes: the packs' own patterns contain groups
+# ("ok(ay)?", "ок(ей)?"), so a numbered one would move whenever a pack is added.
+_YES_AND = re.compile(
+    rf"^\s*({languages.phrases('yes_and')})\b[\s,.!]*(?P<rest>.*)$", re.I
+)
+_YES_FILLER = set(
+    "the it that this please now app ultron sir and "
+    # Russian, from the ru pack: "да, пожалуйста, сэр", "да, это закрой".
+    "и это пожалуйста сэр ультрон".split()
+)
 _UNSURE = set(
     "no not don dont cancel stop wait but instead keep nahi mat nao nein nicht non".split()
 )
 
 
 def _restates(said: str, question: str) -> bool:
-    """A yes that only repeats the pending action ("yes, close the calculator"):
-    every other word is in the question Ultron asked, and none takes it back."""
+    """A yes that only repeats the pending action ("yes, close the calculator",
+    "да, закрой калькулятор"): every other word is in the question Ultron asked,
+    and none takes it back."""
     m = _YES_AND.match(said)
-    # Only a-z is compared below, so "yes नहीं" or "ok, não" would lose its no.
-    if not m or not m[3].isascii():
+    if not m:
         return False
-    words = set(re.findall(r"[a-z]+", m[3].lower())) - _YES_FILLER
-    asked = re.findall(r"[a-z]+", question.lower())
-    return not words & _UNSURE and all(
-        any(a.startswith(w) for a in asked) for w in words
-    )
+    tail = m["rest"]
+    # The words that take a yes back come from every pack: "yes नहीं", "ok, não"
+    # and "да, отмена" are refusals, and the word lists below cannot see them.
+    if re.search(rf"\b({languages.phrases('no')})\b", tail, re.I):
+        return False
+    words = set(re.findall(r"[\w']+", tail.lower())) - _YES_FILLER
+    asked = re.findall(r"[\w']+", question.lower())
+
+    def in_question(w: str) -> bool:
+        # Russian changes the ending and sometimes the stem vowel between the
+        # question ("закрыть") and the answer ("закрой"), so four letters agree.
+        return any(
+            a.startswith(w) or (len(w) >= 4 and a[:4] == w[:4]) for a in asked
+        )
+
+    return not words & _UNSURE and all(in_question(w) for w in words)
 
 
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -171,8 +190,8 @@ OWNER_FRESH_SECONDS = 15  # how long a judged owner match vouches for the answer
 # conversation id -> (ts of the pending draft it vouches for, when the owner was heard)
 _OWNER_MATCH: dict[str, tuple[Any, float]] = {}
 _UNVERIFIED = (
-    " I couldn't confirm that was your voice, so I haven't done it."
-    " Say it again a little longer, or type it."
+    " Не удалось подтвердить, что это ваш голос, поэтому я ничего не сделал."
+    " Скажите ещё раз чуть длиннее или напишите."
 )
 
 
@@ -1012,9 +1031,9 @@ def _why_no_brain(exc: Exception, headers: dict[str, str]) -> str:
             "cloud-keys.env and restart me."
         )
     if status == 429:
-        return f"I've reached my AI provider's usage limit on {who}. Try again later."
+        return f"Я исчерпал лимит своего AI-провайдера {who}. Попробуйте позже."
     if status >= 500:
-        return f"My AI provider {who} is overloaded right now. Try again in a moment."
+        return f"Мой AI-провайдер {who} сейчас перегружен. Повторите через минуту."
     if who == "OmniRoute" and (status in (400, 404) or isinstance(exc, _UNREACHABLE)):
         # A fresh OmniRoute answers 400: it doesn't know "ultron-free" yet.
         problem = "may have no AI set up yet" if status else "isn't running"
@@ -1199,7 +1218,7 @@ def _run_tool_raw(conv: str, name: str, args: dict[str, Any], said: str = "") ->
     from ultron import owner_lock
 
     if not owner_lock.allowed(name):
-        return "Owner lock is on: only you can change me. Turn it off in Settings to allow this."
+        return "Включён замок владельца: менять меня можете только вы. Отключите его в настройках, чтобы это разрешить."
     if (
         name == "self_dev"
         and args.get("action") in ("start", "go", "apply", "note")
@@ -1380,8 +1399,8 @@ def _announce(d: dict[str, Any]) -> str:
     if d.get("kind") == "pc":
         return d["say"]
     return (
-        f"Here's the draft to {_who(d['to'])}. Subject: {d['subject']}. Message: {d['body']} "
-        "Say send to send it, or cancel to discard it."
+        f"Вот черновик для {_who(d['to'])}. Тема: {d['subject']}. Текст: {d['body']} "
+        "Скажите «отправь», чтобы отправить, или «отмена», чтобы удалить."
     )
 
 
@@ -1398,7 +1417,7 @@ def _approved(conv: str, draft: dict[str, Any], last: str) -> str | None:
             mod_name = draft.get("mod", "ultron.server.pc_control")
             mod = next((m for m in _modules() if m.__name__ == mod_name), None)
             if mod is None:
-                return "That action is disabled."
+                return "Это действие отключено."
             try:
                 result = mod.execute(draft["action"], draft["args"])
             except Exception as exc:
@@ -1407,7 +1426,7 @@ def _approved(conv: str, draft: dict[str, Any], last: str) -> str | None:
             log_action(conv, f"approved:{draft['action']}", draft["args"], result)
             return result
         if _NO.match(last):
-            return "Okay, cancelled."
+            return "Отменено, сэр."
     elif _YES.match(last):
         try:
             send_email(draft["to"], draft["subject"], draft["body"])
@@ -1417,12 +1436,12 @@ def _approved(conv: str, draft: dict[str, Any], last: str) -> str | None:
                 {"to": draft["to"], "subject": draft["subject"]},
                 "sent",
             )
-            return f"Done. Your email to {_who(draft['to'])} has been sent."
+            return f"Готово. Письмо для {_who(draft['to'])} отправлено."
         except Exception as exc:
             logger.warning("Sending email failed: %s", exc)
-            return f"I couldn't send that email: {exc}"
+            return f"Не удалось отправить письмо: {exc}"
     if _NO.match(last):
-        return "Okay, I've discarded that draft."
+        return "Хорошо, черновик удалён."
     return None  # anything else: the draft is dropped and the message handled normally
 
 
@@ -1434,10 +1453,32 @@ _TEXT_CALL_START = re.compile(r"<(tool_call|function=)")
 # word on a GTX 1650), so plain pattern matching is the fast path. Patterns are
 # anchored to the whole sentence: anything longer or compound goes to the cloud.
 _FILLER = re.compile(
-    r"^\W*((hey|ok|okay)\s+)?(ultron\W+)?(please\s+|can you\s+|could you\s+)?|\W*(please|ultron|sir)?\W*$",
+    # "Hey, Ultron, ..." and "Эй, Ультрон, ..." both carry commas, so the words
+    # are separated by \W+ rather than by spaces only.
+    r"^\W*((hey|ok|okay|эй|ок|ну)\W+)?(ultron\W+|ультрон\W+)?"
+    r"(please\W+|can you\W+|could you\W+|пожалуйста\W*|можешь\W+|будь добр\W*)?"
+    r"|\W*(please|ultron|sir|пожалуйста|ультрон|сэр)?\W*$",
     re.I,
 )
-_N = r"(\d{1,3})\s*(%|percent)?"
+_N = r"(\d{1,3})\s*(%|percent|процент(а|ов)?)"
+# strftime writes English names on every platform, so the spoken date is built here.
+_MONTHS = (
+    "января", "февраля", "марта", "апреля", "мая", "июня",
+    "июля", "августа", "сентября", "октября", "ноября", "декабря",
+)
+_WEEKDAYS = (
+    "понедельник", "вторник", "среда", "четверг",
+    "пятница", "суббота", "воскресенье",
+)
+
+
+def _spoken_date() -> str:
+    """Today in Russian: "Сегодня пятница, 26 декабря 2026 года." """
+    now = datetime.now()
+    return (
+        f"Сегодня {_WEEKDAYS[now.weekday()]}, {now.day} "
+        f"{_MONTHS[now.month - 1]} {now.year} года."
+    )
 _RESTART = {"at": 0.0}  # the desktop app restarts (and reloads code) when this moves
 
 
@@ -1445,9 +1486,9 @@ def _restart() -> str:
     from ultron import owner_lock
 
     if not owner_lock.allowed("restart"):
-        return "Owner lock is on: only you can restart me. Turn it off in Settings to allow this."
+        return "Включён замок владельца: перезапустить меня можете только вы. Отключите его в настройках, чтобы это разрешить."
     _RESTART["at"] = time.time()
-    return "Restarting now. I'll be back in about thirty seconds."
+    return "Перезапускаюсь. Вернусь примерно через тридцать секунд."
 
 
 # Steps that change what's on screen; reads (desktop_elements, browser_read) carry page text.
@@ -1460,7 +1501,10 @@ _NO_CHANGE = "nothing on the page changed"  # desktop_control's click result say
 # A request to act on the PC or a page (not a question): gets task-only context.
 _PC_TASK = re.compile(
     r"\b(click|tap|press|open|close|scroll|type|unmute|mute|select|go back|go to|"
-    r"play|pause|skip|next|previous|like|follow|sort|search|switch|minimi[sz]e|maximi[sz]e)\b",
+    r"play|pause|skip|next|previous|like|follow|sort|search|switch|minimi[sz]e|maximi[sz]e)\b|"
+    # Russian: "открой", "закрой", "нажми", "переключи"...
+    r"\b(открой|открыть|закрой|закрыть|нажми|нажать|включи|выключи|переключи|"
+    r"прокрути|набери|напиши|выбери|запусти|поставь|перемотай|поищи)\w*\b",
     re.I,
 )
 _ANNOUNCED = re.compile(
@@ -1529,7 +1573,7 @@ _VOICE_SETUP = {"at": 0.0}  # the Ultron window opens its voice setup when this 
 
 def _voice_setup() -> str:
     _VOICE_SETUP["at"] = time.time()
-    return "Opening the voice setup. Read each sentence on screen when you're ready."
+    return "Открываю настройку голоса. Читайте каждое предложение на экране, когда будете готовы."
 
 
 # The Ultron window follows this; "mini": the desktop app floats it small on top.
@@ -1539,21 +1583,21 @@ _VISION = {"at": 0.0, "on": False, "mini": False}
 def _vision(on: bool) -> str:
     _VISION.update(at=time.time(), on=on, mini=False)
     if on:
-        return "Vision mode on. Show me anything and ask."
-    return "Vision mode off."
+        return "Режим зрения включён. Покажите мне что-нибудь и спрашивайте."
+    return "Режим зрения выключен."
 
 
 def _forget_voice() -> str:
     from ultron import voice_id
 
     if voice_id.forget():
-        return "Done. I'll answer any voice again."
-    return "I haven't learned your voice yet, so there's nothing to forget."
+        return "Готово. Снова отвечаю на любой голос."
+    return "Я ещё не запомнил ваш голос, так что забывать нечего."
 
 
 def _pilot(on: bool) -> str:
     if on and not desktop_control_enabled():
-        return "Pilot mode needs desktop control, which is off or not on Windows here."
+        return "Режиму пилота нужно управление рабочим столом: оно выключено или это не Windows."
     from ultron.server import pilot_mode
 
     return pilot_mode.set_on(on)
@@ -1691,14 +1735,14 @@ _INSTANT: list[tuple[re.Pattern[str], Any]] = [
             r"(what('?s| is) the )?time( is it)?( now)?|what time is it( now)?|time kya hai",
             re.I,
         ),
-        lambda m: f"It's {datetime.now():%I:%M %p}.".replace(" 0", " "),
+        lambda m: f"Сейчас {datetime.now():%H:%M}.",
     ),
     (
         re.compile(
             r"what('?s| is) (the )?(date|day)( today)?|what day is (it|today)|today'?s date",
             re.I,
         ),
-        lambda m: f"Today is {datetime.now():%A, %d %B %Y}.",
+        lambda m: _spoken_date(),
     ),
     (
         re.compile(rf"(set )?(the )?volume (to |at )?{_N}", re.I),
@@ -1820,11 +1864,56 @@ _INSTANT: list[tuple[re.Pattern[str], Any]] = [
         re.compile(r"(open|launch|start) ([a-z][a-z ]{1,30})", re.I),
         lambda m: ("open_app", {"name": m.group(2).strip()}),
     ),
+    # -- Russian (the pack's own words) ----------------------------------------
+    (
+        re.compile(r"(сколько (сейчас )?времени|который (сейчас )?час)", re.I),
+        lambda m: f"Сейчас {datetime.now():%H:%M}.",
+    ),
+    (
+        re.compile(r"(какой (сегодня )?день|какое (сегодня )?число|какая (сегодня )?дата)", re.I),
+        lambda m: _spoken_date(),
+    ),
+    (
+        re.compile(
+            r"(выключи|отключи|закрой|останови|выйди из|стоп) (режим )?(зрения|камеры|видео)",
+            re.I,
+        ),
+        lambda m: _vision(False),
+    ),
+    (
+        re.compile(
+            r"(включи|открой|запусти|перейди в|войди в) (режим )?(зрения|камеры|видео)",
+            re.I,
+        ),
+        lambda m: _vision(True),
+    ),
+    (
+        re.compile(r"(выключи|отключи|останови|выйди из) (режим )?пилот[а]?", re.I),
+        lambda m: _pilot(False),
+    ),
+    (
+        re.compile(r"(включи|запусти|войди в|перейди в) (режим )?пилот[а]?", re.I),
+        lambda m: _pilot(True),
+    ),
+    (
+        re.compile(r"забудь мой голос", re.I),
+        lambda m: _forget_voice(),
+    ),
+    (
+        re.compile(r"(запомни|выучи|настрой|запиши) мой голос", re.I),
+        lambda m: _voice_setup(),
+    ),
+    (
+        re.compile(r"(перезапустись|перезагрузи себя|перезапусти ультрона)", re.I),
+        lambda m: _restart(),
+    ),
 ]
 
 
 def _instant(conv: str, said: str) -> str | None:
-    text = _FILLER.sub("", said.strip())
+    # The trailing punctuation of a spoken sentence ("Который час?") is not part of
+    # the command; the patterns below match the words only.
+    text = _FILLER.sub("", said.strip()).strip(" .!?…,")
     for pat, act in _INSTANT:
         m = pat.fullmatch(text)
         if not m:
@@ -1847,7 +1936,7 @@ def _instant(conv: str, said: str) -> str | None:
                 return None
         result = _run_tool(conv, name, args, said)
         if name == "desktop_keys" and result.startswith("Pressed"):
-            return "Done."  # not the whole window title, out loud
+            return "Готово."  # not the whole window title, out loud
         return _FINAL.pop(conv, result)  # read_screen's private answer
     return None
 
@@ -2168,7 +2257,7 @@ def reply_events(conv: str, messages: list[dict[str, Any]]):
     )
     guard = {
         "role": "system",
-        "content": f"{_guard_prompt()}{memory}{_self_awareness()}{_recent_steps()} Current local time: {datetime.now():%A %d %B %Y, %I:%M %p}."
+        "content": f"{_guard_prompt()}{languages.reply_rule()} {memory}{_self_awareness()}{_recent_steps()} Current local time: {datetime.now():%A %d %B %Y, %I:%M %p}."
         + (_ADHD_STYLE if _adhd_on() else ""),
     }
     said_before = [

@@ -1,0 +1,14 @@
+{
+  "code": "ru",
+  "name": "Russian",
+  "script": "[\\u0400-\\u04ff]",
+  "tts_voice": "ru-RU-DmitryNeural",
+  "yes": "да|ага|угу|конечно|хорошо|ок(ей)?|ладно|отправ(ь|ьте)|подтверждаю|делай|давай",
+  "yes_and": "да|ага|конечно|хорошо|ок(ей)?|ладно",
+  "no": "нет|не надо|не нужно|не стоит|не отправляй|отмена|отмени|отменяй|стоп",
+  "remember": "запомни|не забудь|учти|имей в виду|сохрани",
+  "forget": "забудь|удали|убери|сотри",
+  "remind": "напомни|напоминание|будильник|разбуди|уведоми|оповести",
+  "latin_words": [],
+  "checked_by": "added with the Russian build (Arena agent); a native speaker still has to sign off the yes/no phrases"
+}

@@ -162,7 +162,7 @@ def test_ultron_brain_can_disable_desktop_control_and_bugbounty(monkeypatch) -> 
         },
         "yes",
     )
-    assert denied == "That action is disabled."
+    assert denied == "Это действие отключено."
 
 
 def test_ultron_bugbounty_route_respects_disable_flag(monkeypatch) -> None:

@@ -8,9 +8,10 @@ ultron_desktop = pytest.importorskip("ultron.ultron_desktop")
 @pytest.mark.parametrize(
     ("value", "expected"),
     [
-        (None, "en"),
-        ("", "en"),
-        ("   ", "en"),
+        (None, "ru"),
+        ("", "ru"),
+        ("   ", "ru"),
+        ("en", "en"),
         ("pt", "pt"),
         (" PT ", "pt"),
         ("es", "es"),
@@ -25,8 +26,11 @@ def test_stt_language(monkeypatch, value, expected):
 
 
 def test_system_prompt_without_reply_language(monkeypatch):
+    """Russian is the default: the orb answers in Russian out of the box."""
     monkeypatch.delenv("ULTRON_REPLY_LANGUAGE", raising=False)
-    assert ultron_desktop.Brain.system_prompt() == ultron_desktop.Brain.SYSTEM
+    assert ultron_desktop.Brain.system_prompt().endswith(
+        "Always reply in Russian, whatever language the request is in."
+    )
 
 
 def test_system_prompt_with_reply_language(monkeypatch):

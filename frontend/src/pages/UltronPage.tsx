@@ -81,7 +81,7 @@ const isMaleVoice = (id: string) => id[1] === 'm';
 export type Settings = {
   accent: Accent;
   ears: 'browser' | 'whisper'; // browser = Edge/Chrome cloud recognition, live + fast
-  lang: 'en-IN' | 'en-GB' | 'en-US' | 'hi-IN' | 'pt-BR';
+  lang: 'ru-RU' | 'en-IN' | 'en-GB' | 'en-US' | 'hi-IN' | 'pt-BR';
   engine: 'ultron' | 'browser' | 'kokoro';
   browserVoice: string; // '' = best British voice available
   kokoroVoice: string;
@@ -102,7 +102,7 @@ export type Settings = {
 const DEFAULTS: Settings = {
   accent: 'ultron',
   ears: 'browser',
-  lang: 'en-IN',
+  lang: 'ru-RU',
   engine: 'ultron',
   browserVoice: '',
   kokoroVoice: 'bm_george',
@@ -169,7 +169,9 @@ function systemPrompt(s: Settings, brief = false): string {
       ? 'Reply in one to three short spoken sentences.'
       : 'Reply thoroughly but conversationally, in short spoken sentences.';
   const language =
-    s.lang === 'pt-BR'
+    s.lang === 'ru-RU'
+      ? 'Always reply in Russian, whatever language the request is in. Keep product names, commands and file paths in Latin letters.'
+      : s.lang === 'pt-BR'
       ? 'Always reply in Brazilian Portuguese, whatever language the request is in. Address the user as "senhor".'
       : s.lang === 'hi-IN'
       ? 'Reply in simple spoken Hindi written in Devanagari script (keep English tech words in Latin letters).'
@@ -180,7 +182,7 @@ function systemPrompt(s: Settings, brief = false): string {
     return (
       'You are Ultron, a calm, precise personal AI assistant speaking out loud. ' +
       'Asked who you are or who made you, say exactly: I am Ultron, an Artificial Intelligence created by your creator. Never call yourself Gemma. ' +
-      `${s.lang === 'hi-IN' ? language : 'Reply in English, or in Devanagari if the user speaks Hindi.'} ${length} No markdown, lists or emoji. ` +
+      `${s.lang === 'hi-IN' || s.lang === 'ru-RU' ? language : 'Reply in English, or in Devanagari if the user speaks Hindi.'} ${length} No markdown, lists or emoji. ` +
       (s.callMe ? `Call the user "${s.callMe}" sometimes. ` : '') +
       `It is ${new Date().toLocaleString()}.`
     );
@@ -264,9 +266,17 @@ async function ultronSpeech(text: string, signal?: AbortSignal): Promise<Blob> {
   return r.blob();
 }
 
-function pickBrowserVoice(name: string): SpeechSynthesisVoice | undefined {
+function pickBrowserVoice(name: string, lang = ''): SpeechSynthesisVoice | undefined {
   const voices = speechSynthesis.getVoices();
   if (name) return voices.find((v) => v.name === name);
+  // Russian first when that is the language spoken here: an English voice reads
+  // Cyrillic as noise.
+  if (/^ru/i.test(lang))
+    return (
+      voices.find((v) => /^ru/i.test(v.lang) && /Natural|Online/i.test(v.name)) ||
+      voices.find((v) => /Dmitry|Svetlana/i.test(v.name)) ||
+      voices.find((v) => /^ru/i.test(v.lang))
+    );
   // Edge ships natural neural voices; prefer a British male, then any en-GB.
   return (
     voices.find((v) => /Ryan.*Natural|Thomas.*Natural/i.test(v.name)) ||
@@ -973,9 +983,10 @@ export function UltronPage() {
         // Android's WebView has no speechSynthesis: the phone's own voice instead.
         if (onPhone()) return void speakNative(text, hindi ? 'hi-IN' : s.lang, isMaleVoice(s.kokoroVoice), s.rate).catch(() => undefined).then(resolve);
         const u = new SpeechSynthesisUtterance(text);
-        const v = hindi ? speechSynthesis.getVoices().find((x) => x.lang === 'hi-IN') : pickBrowserVoice(s.browserVoice);
+        const v = hindi ? speechSynthesis.getVoices().find((x) => x.lang === 'hi-IN') : pickBrowserVoice(s.browserVoice, s.lang);
         if (v) u.voice = v;
         if (hindi) u.lang = 'hi-IN';
+        else if (/^ru/i.test(s.lang)) u.lang = 'ru-RU';
         u.rate = s.rate;
         u.onend = u.onerror = () => resolve();
         speechSynthesis.speak(u);
@@ -2089,7 +2100,7 @@ export function UltronPage() {
             <dt>Ears</dt>
             <dd>{settings.ears === 'browser' ? `Browser · ${settings.lang}` : 'Whisper · local'}</dd>
             <dt>Voice</dt>
-            <dd>{settings.engine === 'ultron' ? 'Ultron' : settings.engine === 'browser' ? pickBrowserVoice(settings.browserVoice)?.name.replace(/^Microsoft /, '') || 'Browser' : `Kokoro · ${settings.kokoroVoice}`}</dd>
+            <dd>{settings.engine === 'ultron' ? 'Ultron' : settings.engine === 'browser' ? pickBrowserVoice(settings.browserVoice, settings.lang)?.name.replace(/^Microsoft /, '') || 'Браузер' : `Kokoro · ${settings.kokoroVoice}`}</dd>
             <dt>Uptime</dt>
             <dd>{stats ? uptime(stats.uptime_s) : 'connecting…'}</dd>
           </dl>
@@ -2462,10 +2473,11 @@ export function UltronPage() {
               <span>Language you speak</span>
               <Tip text="The language you speak to Ultron in. Hindi makes Ultron reply in Hindi.">
                 <select value={settings.lang} onChange={(e) => update({ lang: e.target.value as Settings['lang'] })}>
+                  <option value="ru-RU">Русский (Ultron отвечает по-русски)</option>
                   <option value="en-IN">English (India)</option>
                   <option value="en-GB">English (UK)</option>
                   <option value="en-US">English (US)</option>
-                  <option value="hi-IN">Hindi (Ultron replies in Hindi)</option>
+                  <option value="hi-IN">हिन्दी (Ultron отвечает на хинди)</option>
                   <option value="pt-BR">Português (Brasil)</option>
                 </select>
               </Tip>

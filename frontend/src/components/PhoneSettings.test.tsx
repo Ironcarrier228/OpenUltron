@@ -31,31 +31,31 @@ beforeEach(() => {
 it('lists every topic with its value now, About and help last', () => {
   const menu = html('menu');
   const names = [...menu.matchAll(/<b>(.*?)<\/b>/g)].map((m) => m[1]);
-  expect(names).toEqual(['AI and keys', 'Your PC', 'Voice and language', 'Conversation', 'Look and theme', 'Support Ultron', 'About and help']);
-  for (const now of ['Add a free key', 'Female, English (India)', 'Short replies, calls you sir', 'Neural orb, Ultron red', 'Version 1.0.6']) expect(menu).toContain(now);
+  expect(names).toEqual(['ИИ и ключи', 'Ваш компьютер', 'Голос и язык', 'Разговор', 'Вид и тема', 'Поддержать Ultron', 'О программе и помощь']);
+  for (const now of ['Добавить бесплатный ключ', 'Женский, English (India)', 'Короткие ответы, обращается «sir»', 'Нейронный орб, Ultron red', 'Версия 1.0.6']) expect(menu).toContain(now);
 });
 
 it('marks About and help when a new version is out', () => {
   const update = { version: '1.0.6', url: '', sha256: '', mb: 38, news: [] } as unknown as Props['updates']['update'];
-  expect(html('menu', { updates: { ...quiet, update } })).toContain('Version 1.0.6 is ready for you');
+  expect(html('menu', { updates: { ...quiet, update } })).toContain('Версия 1.0.6 уже готова');
 });
 
 it('keeps every setting reachable', () => {
   const linked = { linked: true, adhd: false };
   const on: [SettingsPage, string[], Partial<Props>?][] = [
-    ['ai', ['OpenRouter', 'NVIDIA', 'Google', 'Claude', 'OpenAI', 'Gemma on this phone', 'Another AI']],
-    ['gemma', ['Download (2.5 GB']],
-    ['other', ['API key', 'Model', 'API address']],
-    ['pc', ['Standalone', 'Linked to my PC']],
-    ['pc', ['Your PC answers with'], linked],
-    ['voice', ['Language you speak', 'Male', 'Female', 'Speaking speed', 'Say “Ultron” to start']],
-    ['voice', ['Voice engine', 'Emma'], linked],
-    ['talk', ['Replies', 'Ultron calls you', 'Who made it']],
-    ['talk', ['ADHD mode'], linked],
-    ['look', ['Neural orb', 'Web orb', 'Humanoid', 'aria-label="Violet"']],
-    ['support', ['Supporter key', 'Support Ultron']],
-    ['about', ['Check for updates', 'What’s new', 'What you can say', 'Report a problem', 'Privacy', 'Source code', 'Credits', 'Reset settings']],
-    ['notes', NOTES.map((n) => `Version ${n.version}`)],
+    ['ai', ['OpenRouter', 'NVIDIA', 'Google', 'Claude', 'OpenAI', 'Gemma на этом телефоне', 'Другой ИИ']],
+    ['gemma', ['Скачать (2,5 ГБ']],
+    ['other', ['Ключ API', 'Модель', 'Адрес API']],
+    ['pc', ['Автономно', 'Связан с компьютером']],
+    ['pc', ['Ваш компьютер отвечает через'], linked],
+    ['voice', ['Язык, на котором вы говорите', 'Мужской', 'Женский', 'Скорость речи', 'Скажите «Ultron», чтобы начать']],
+    ['voice', ['Голосовой движок', 'Emma'], linked],
+    ['talk', ['Ответы', 'Ultron обращается к вам', 'Кто его создал']],
+    ['talk', ['Режим ADHD'], linked],
+    ['look', ['Нейронный орб', 'Сетчатый орб', 'Гуманоид', 'aria-label="Violet"']],
+    ['support', ['Ключ поддержки', 'Поддержать Ultron']],
+    ['about', ['Проверить обновления', 'Что нового', 'Что можно сказать', 'Сообщить о проблеме', 'Приватность', 'Исходный код', 'Благодарности', 'Сбросить настройки']],
+    ['notes', NOTES.map((n) => `Версия ${n.version}`)],
   ];
   for (const [page, texts, more] of on) for (const t of texts) expect(html(page, more), page).toContain(t);
   expect(html('talk')).not.toContain('ADHD');
@@ -70,6 +70,6 @@ it('goes back one page at a time', () => {
 
 it('tells what is new after an update', () => {
   const card = renderToStaticMarkup(<WhatsNew notes={NOTES[0]} onClose={vi.fn()} />);
-  expect(card).toContain(`What’s new in ${NOTES[0].version}`);
+  expect(card).toContain(`Что нового в ${NOTES[0].version}`);
   for (const [name] of NOTES[0].items) expect(card).toContain(name);
 });

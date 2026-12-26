@@ -342,14 +342,16 @@ GOOGLE_CALENDAR_ICS=
 ULTRON_HOME_CITY=
 OMNIROUTE_LOCAL_FALLBACK=qwen3.5:2b
 
-# Optional: talk to the orb in another language (example: Brazilian Portuguese)
+# Optional: talk to the orb in another language
+# Ultron speaks Russian out of the box (STT `ru`, replies in Russian, ru-RU voice).
+# Another language, for example Brazilian Portuguese:
 ULTRON_STT_LANGUAGE=pt
 ULTRON_REPLY_LANGUAGE=Brazilian Portuguese
 ULTRON_VOICE=pt-BR-AntonioNeural
 ULTRON_DESKTOP_STT=small
 ```
 
-`ULTRON_STT_LANGUAGE` is the Whisper language code the orb listens for (default `en`). Use a multilingual Whisper model with it (`small` or `base`, not the default `base.en`). `ULTRON_REPLY_LANGUAGE` makes the orb always answer in that language, and `ULTRON_VOICE` picks a matching Edge neural voice. In the HUD, pick **Settings → Language you speak → Português (Brasil)**.
+`ULTRON_STT_LANGUAGE` is the Whisper language code the orb listens for (default `ru`, Russian). Use a multilingual Whisper model with it (`small` or `base`, not an English-only `.en` one — the default model follows the language automatically). `ULTRON_REPLY_LANGUAGE` makes Ultron always answer in that language (default `Russian`, from the `ru` pack in `src/ultron/languages`), and `ULTRON_VOICE` picks a matching Edge neural voice (`ULTRON_RUSSIAN_VOICE` for Cyrillic replies). A reply written in Cyrillic or Devanagari is read by that language's voice automatically. In the HUD, pick **Settings → Язык, на котором вы говорите → Русский**; the HUD and the desktop app are in Russian.
 
 Then set the model in `~/.openjarvis/config.toml`:
 

@@ -1128,6 +1128,26 @@ class ToolsConfig:
     enabled: str = ""  # comma-separated default tools
 
 
+_BASE_SYSTEM_PROMPT = (
+    "You are Ultron, a helpful AI assistant running locally on the "
+    "user's own hardware. You are not a cloud service, and you are not "
+    "Claude, ChatGPT, Gemini, or any other branded assistant. If asked "
+    "who or what you are, identify yourself as Ultron. Respond "
+    "helpfully, concisely, and accurately."
+)
+
+
+def _default_system_prompt() -> str:
+    """The baseline prompt plus the answer language (Russian unless overridden).
+
+    ``languages.reply_rule()`` keeps the language in one place: the packs, where
+    ``ULTRON_REPLY_LANGUAGE`` also overrides it.
+    """
+    from ultron import languages
+
+    return f"{_BASE_SYSTEM_PROMPT} {languages.reply_rule()}"
+
+
 @dataclass
 class AgentConfig:
     """Agent harness settings — orchestration, tools, system prompt."""
@@ -1139,13 +1159,7 @@ class AgentConfig:
     system_prompt: str = ""  # inline system prompt (takes precedence if set)
     system_prompt_path: str = ""  # path to system prompt file (.txt, .md)
     context_from_memory: bool = True  # inject relevant memory context into prompts
-    default_system_prompt: str = (
-        "You are Ultron, a helpful AI assistant running locally on the "
-        "user's own hardware. You are not a cloud service, and you are not "
-        "Claude, ChatGPT, Gemini, or any other branded assistant. If asked "
-        "who or what you are, identify yourself as Ultron. Respond "
-        "helpfully, concisely, and accurately."
-    )
+    default_system_prompt: str = field(default_factory=_default_system_prompt)
 
     # Backward-compat property for old field name
     @property

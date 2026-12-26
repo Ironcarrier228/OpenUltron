@@ -186,7 +186,16 @@ def _uses_local_omniroute() -> bool:
 
 
 def _stt_language() -> str:
-    return os.environ.get("ULTRON_STT_LANGUAGE", "").strip().lower() or "en"
+    """The Whisper language the ears listen for: Russian, unless ULTRON_STT_LANGUAGE says otherwise."""
+    return os.environ.get("ULTRON_STT_LANGUAGE", "").strip().lower() or "ru"
+
+
+def _stt_model() -> str:
+    """The Whisper size to load: an English-only ".en" model cannot hear Russian."""
+    model = os.environ.get("ULTRON_DESKTOP_STT", "").strip()
+    if model:
+        return model
+    return "base.en" if _stt_language().startswith("en") else "base"
 
 
 def _omniroute_cmd() -> str | None:
@@ -637,10 +646,10 @@ class Brain:
 
     @classmethod
     def system_prompt(cls) -> str:
-        reply_language = os.environ.get("ULTRON_REPLY_LANGUAGE", "").strip()
-        if not reply_language:
-            return cls.SYSTEM
-        return f"{cls.SYSTEM} Always reply in {reply_language}, whatever language the request is in."
+        """The orb's rules, pinned to the answer language (Russian by default)."""
+        from ultron import languages
+
+        return f"{cls.SYSTEM} {languages.reply_rule()}"
 
     def ask(self, text: str, on_text=None) -> str:
         self.history.append({"role": "user", "content": text})
@@ -748,22 +757,27 @@ class Ears:
         from faster_whisper import WhisperModel
 
         # No ready-made offline "Ultron" detector exists, so a tiny Whisper model checks the
-        # first moment of every burst of speech (~0.3 s on an idle CPU), then base.en hears the rest.
-        wake = WhisperModel("tiny.en", device="cpu", compute_type="int8", cpu_threads=2)
-        stt = WhisperModel(
-            os.environ.get("ULTRON_DESKTOP_STT", "base.en"),
+        # first moment of every burst of speech (~0.3 s on an idle CPU), then the STT model
+        # hears the rest. A Russian build cannot use the English-only ".en" models.
+        english = _stt_language().startswith("en")
+        wake = WhisperModel(
+            "tiny.en" if english else "tiny",
             device="cpu",
             compute_type="int8",
+            cpu_threads=2,
         )
+        stt = WhisperModel(_stt_model(), device="cpu", compute_type="int8")
         return wake, stt
 
     @staticmethod
     def burst_text(wake, audio: np.ndarray) -> str:
+        language = _stt_language()
         segs, _ = wake.transcribe(
             audio,
-            language="en",
+            language=language,
             beam_size=1,
-            hotwords="Ultron",
+            # The wake word as each language says it: "Ultron" and "Ультрон".
+            hotwords="Ultron Ультрон" if not language.startswith("en") else "Ultron",
             without_timestamps=True,
         )
         heard = " ".join(seg.text for seg in segs)

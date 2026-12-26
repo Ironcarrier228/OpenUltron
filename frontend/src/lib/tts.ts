@@ -56,7 +56,7 @@ function teardown(): void {
   if (audio) {
     // Detach first: clearing src re-runs the media load algorithm, which fails
     // on an empty source and dispatches an `error` event. With the handler
-    // still attached that surfaces as a bogus "Playback failed" after every
+    // still attached that surfaces as a bogus "Не удалось воспроизвести" after every
     // successful utterance.
     audio.onended = null;
     audio.onerror = null;
@@ -129,7 +129,7 @@ export const useTtsStore = create<TtsStore>((set, get) => ({
       el.onerror = () => {
         if (mine !== token) return;
         teardown();
-        set({ state: 'idle', speakingId: null, error: 'Playback failed', errorId: id });
+        set({ state: 'idle', speakingId: null, error: 'Не удалось воспроизвести', errorId: id });
       };
 
       await el.play();

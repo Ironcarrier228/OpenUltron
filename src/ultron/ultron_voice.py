@@ -3,6 +3,7 @@
 Used by the desktop app, the HUD (/v1/ultron/speak) and Telegram voice notes.
 ponytail: plain numpy/scipy filters (comb + doubling + ring mod), no DSP library.
 Tune with ULTRON_VOICE / ULTRON_PITCH / ULTRON_FX (0 = clean, 1 = default, 2 = heavy).
+Ultron speaks Russian, so Cyrillic is read by the Russian pack's voice.
 """
 
 from __future__ import annotations
@@ -22,10 +23,17 @@ PITCH = os.environ.get("ULTRON_PITCH", "-12Hz")
 RATE = os.environ.get("ULTRON_RATE", "-6%")
 # Hindi (Devanagari) read by an English voice comes out mangled: it gets a Hindi voice.
 HINDI_VOICE = os.environ.get("ULTRON_HINDI_VOICE", languages.get("hi")["tts_voice"])
+# Same for Russian: an English voice reads Cyrillic as noise, so it gets a Russian one.
+RUSSIAN_VOICE = os.environ.get("ULTRON_RUSSIAN_VOICE", languages.get("ru")["tts_voice"])
 # Hindi in Latin letters ("haan sir, koi aur baat") too: the model often writes it that
 # way, and the Hindi voice reads it far better (Whisper check: 0.97 vs 0.78 match).
 # ponytail: a word list, not a language model; grow it from what Ultron actually says.
 _HINGLISH = set(languages.get("hi")["latin_words"])
+
+
+def is_russian(text: str) -> bool:
+    """Cyrillic letters: the only script the Russian pack owns."""
+    return bool(re.search(languages.get("ru")["script"], text))
 
 
 def is_hindi(text: str) -> bool:
@@ -35,6 +43,19 @@ def is_hindi(text: str) -> bool:
     words = re.findall(r"[a-z]+", text.lower())
     hits = sum(w in _HINGLISH for w in words)
     return hits >= 2 and hits >= 0.25 * len(words)
+
+
+def voice_for(text: str, voice: str | None = None) -> str:
+    """The voice that can actually read ``text``.
+
+    Russian and Hindi are picked by the script the sentence is written in; any
+    other language keeps the configured voice.
+    """
+    if is_hindi(text):
+        return HINDI_VOICE
+    if is_russian(text):
+        return RUSSIAN_VOICE
+    return languages.script_voice(text) or voice or VOICE
 
 
 def fx(audio: np.ndarray, sr: int, amount: float | None = None) -> np.ndarray:
@@ -86,7 +107,7 @@ def synth(text: str, voice: str | None = None) -> tuple[np.ndarray, int]:
         buf = b""
         async for chunk in edge_tts.Communicate(
             text,
-            HINDI_VOICE if is_hindi(text) else voice or VOICE,
+            voice_for(text, voice),
             rate=RATE,
             pitch=PITCH,
         ).stream():
@@ -125,10 +146,15 @@ if __name__ == "__main__":
     assert is_hindi("नमस्ते सर")
     assert not is_hindi("It's 12:26 AM. Your latest email is from GitHub.")
     assert not is_hindi("Open my email and read the latest message to me.")
+    assert is_russian("Привет, сэр. Я Ультрон.")
+    assert not is_russian("Open my email and read the latest message to me.")
+    assert voice_for("Привет, сэр.") == RUSSIAN_VOICE
+    assert voice_for("नमस्ते सर") == HINDI_VOICE
+    assert voice_for("Hello, sir.") == VOICE
     print("ultron fx ok")
     if len(sys.argv) > 1:  # python -m ultron.ultron_voice out.wav "text"
         a, r = synth(
-            sys.argv[2] if len(sys.argv) > 2 else "I am Ultron. How can I help, sir?"
+            sys.argv[2] if len(sys.argv) > 2 else "Я Ультрон. Чем могу помочь, сэр?"
         )
         open(sys.argv[1], "wb").write(wav_bytes(a, r))
         print("wrote", sys.argv[1])

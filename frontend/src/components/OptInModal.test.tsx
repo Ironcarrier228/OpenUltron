@@ -31,12 +31,12 @@ describe('existing sharing modal', () => {
   it('offers explicit analytics actions without a checkbox or side effects on render', () => {
     const html = renderToStaticMarkup(<OptInModal onClose={vi.fn()} />);
     expect(html).not.toContain('type="checkbox"');
-    expect(html).toContain('Enable analytics &amp; join leaderboard');
-    expect(html).toContain('Join leaderboard only');
-    expect(html).toContain('Enable analytics only');
-    expect(html).toContain('Continue without sharing');
-    expect(html).toContain('Share your savings');
-    expect(html).toContain('Your name and savings are public');
+    expect(html).toContain('Включить аналитику и войти в рейтинг');
+    expect(html).toContain('Только рейтинг');
+    expect(html).toContain('Только аналитика');
+    expect(html).toContain('Продолжить без общего доступа');
+    expect(html).toContain('Поделитесь своей экономией');
+    expect(html).toContain('Ваше имя и экономия видны всем');
     expect(mocks.savePreference).not.toHaveBeenCalled();
     expect(mocks.setOptIn).not.toHaveBeenCalled();
   });
@@ -44,8 +44,8 @@ describe('existing sharing modal', () => {
   it('allows existing leaderboard members to change analytics independently', () => {
     mocks.joined = true;
     const html = renderToStaticMarkup(<OptInModal onClose={vi.fn()} />);
-    expect(html).toContain('Enable analytics');
-    expect(html).toContain('Stop leaderboard updates');
+    expect(html).toContain('Включить аналитику');
+    expect(html).toContain('Прекратить обновления в рейтинге');
     expect(mocks.savePreference).not.toHaveBeenCalled();
   });
 });

@@ -80,7 +80,7 @@ export function UpdateChecker() {
 
       setState('ready');
     } catch (e: any) {
-      setErrorMsg(e?.message || 'Download failed');
+      setErrorMsg(e?.message || 'Не удалось скачать');
       setState('error');
       setTimeout(() => setState('idle'), 5000);
     }
@@ -91,7 +91,7 @@ export function UpdateChecker() {
       const { relaunch } = await import('@tauri-apps/plugin-process');
       await relaunch();
     } catch {
-      setErrorMsg('Please restart the application manually');
+      setErrorMsg('Перезапустите приложение вручную');
       setState('error');
       setTimeout(() => setState('idle'), 5000);
     }
@@ -109,11 +109,11 @@ export function UpdateChecker() {
     <div style={styles.banner}>
       {state === 'available' && (
         <div style={styles.row}>
-          <span>Update available: <strong>v{version}</strong></span>
+          <span>Доступно обновление: <strong>v{version}</strong></span>
           <div style={styles.actions}>
-            <button style={styles.primaryBtn} onClick={handleDownload}>Download</button>
-            <button style={styles.secondaryBtn} onClick={() => setDismissed(true)}>Later</button>
-            <button style={styles.muteBtn} onClick={handleDisable}>Disable auto-updates</button>
+            <button style={styles.primaryBtn} onClick={handleDownload}>Скачать</button>
+            <button style={styles.secondaryBtn} onClick={() => setDismissed(true)}>Позже</button>
+            <button style={styles.muteBtn} onClick={handleDisable}>Отключить автообновления</button>
           </div>
         </div>
       )}
@@ -129,10 +129,10 @@ export function UpdateChecker() {
 
       {state === 'ready' && (
         <div style={styles.row}>
-          <span style={{ color: '#a6e3a1' }}>Update installed.</span>
+          <span style={{ color: '#a6e3a1' }}>Обновление установлено.</span>
           <div style={styles.actions}>
-            <button style={styles.successBtn} onClick={handleRelaunch}>Relaunch now</button>
-            <button style={styles.secondaryBtn} onClick={() => setDismissed(true)}>Later</button>
+            <button style={styles.successBtn} onClick={handleRelaunch}>Перезапустить сейчас</button>
+            <button style={styles.secondaryBtn} onClick={() => setDismissed(true)}>Позже</button>
           </div>
         </div>
       )}

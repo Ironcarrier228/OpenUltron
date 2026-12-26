@@ -31,7 +31,7 @@ export function useUpdate(free: boolean) {
       if (u) byHand ? setOpen(true) : setAsking(mayAsk(u.version));
     } catch {
       // by itself: silent, it tries again next time
-      if (byHand) (setStep('none'), setError('Couldn’t reach GitHub. Check your internet and try again.'));
+      if (byHand) (setStep('none'), setError('Не удалось связаться с GitHub. Проверьте интернет и повторите.'));
     } finally {
       busy.current = false;
     }
@@ -87,8 +87,8 @@ export function UpdateSheet({ s }: { s: UpdateState }) {
     <div className="ph-scrim up-over" onClick={s.close}>
       <style>{CSS}</style>
       <section className="ph-sheet ph-pilot up" role="dialog" aria-modal="true" aria-labelledby="up-title" onClick={(e) => e.stopPropagation()}>
-        <button className="ph-ico up-x" onClick={s.close} aria-label={loading ? 'Close, the download goes on' : 'Close'}><X size={22} /></button>
-        <div className="up-ring" role={loading ? 'progressbar' : undefined} aria-label={loading ? 'Download' : undefined} aria-valuenow={loading ? percent : undefined} aria-hidden={!loading}>
+        <button className="ph-ico up-x" onClick={s.close} aria-label={loading ? 'Закрыть, загрузка продолжится' : 'Закрыть'}><X size={22} /></button>
+        <div className="up-ring" role={loading ? 'progressbar' : undefined} aria-label={loading ? 'Скачать' : undefined} aria-valuenow={loading ? percent : undefined} aria-hidden={!loading}>
           <svg viewBox="0 0 120 120" aria-hidden>
             <circle cx="60" cy="60" r="54" />
             <circle cx="60" cy="60" r="54" className="on" pathLength={100} strokeDasharray={`${loading ? percent : step === 'ready' ? 100 : 0} 100`} />
@@ -101,28 +101,28 @@ export function UpdateSheet({ s }: { s: UpdateState }) {
         {step === 'failed' ? (
           <p className="up-error" role="alert">{s.error}</p>
         ) : (
-          <p className="ph-fine">{step === 'ready' ? 'Downloaded. Android asks you to confirm.' : 'Your settings, keys and memory stay. The first time, Android asks you to allow installs from Ultron.'}</p>
+          <p className="ph-fine">{step === 'ready' ? 'Скачано. Android попросит подтвердить.' : 'Настройки, ключи и память сохранятся. В первый раз Android попросит разрешить установку из Ultron.'}</p>
         )}
         <div className="up-do">
           <button className="ph-start" disabled={loading} onClick={() => void s.go()}>
-            {loading ? 'Downloading' : step === 'ready' ? 'Install' : step === 'failed' ? 'Try again' : 'Install now'}
+            {loading ? 'Загрузка' : step === 'ready' ? 'Установить' : step === 'failed' ? 'Повторить' : 'Установить сейчас'}
           </button>
-          <button className="up-later" autoFocus onClick={s.close}>{loading ? 'Hide' : 'Later'}</button>
+          <button className="up-later" autoFocus onClick={s.close}>{loading ? 'Скрыть' : 'Позже'}</button>
         </div>
       </section>
     </div>
   );
 }
 
-/** Settings, About and help: the version you have, and "Check for updates". */
+/** Settings, About and help: the version you have, and "Проверить обновления". */
 export function UpdateRow({ s }: { s: UpdateState }) {
   const found = !!s.update && s.step !== 'checking';
   const says = s.error && !found ? s.error
-    : s.step === 'checking' ? 'Checking…'
+    : s.step === 'checking' ? 'Проверяю…'
     : s.step === 'loading' ? `Downloading ${s.update?.version}, ${s.percent}%`
     : found ? `${s.update?.version} is ready for you`
-    : s.step === 'newest' ? 'You have the newest version'
-    : 'Ultron looks for updates by itself';
+    : s.step === 'newest' ? 'У вас последняя версия'
+    : 'Ultron сам ищет обновления';
   return (
     <div className={`up-row ${found ? 'on' : ''}`}>
       <style>{CSS}</style>
@@ -130,7 +130,7 @@ export function UpdateRow({ s }: { s: UpdateState }) {
         <b>Ultron {s.mine.split('-')[0]}</b>
         <small role="status">{says}</small>
       </span>
-      <button className="jv-reset" disabled={s.step === 'checking'} onClick={found ? s.show : s.check}>{found ? 'Update' : 'Check for updates'}</button>
+      <button className="jv-reset" disabled={s.step === 'checking'} onClick={found ? s.show : s.check}>{found ? 'Обновить' : 'Проверить обновления'}</button>
     </div>
   );
 }

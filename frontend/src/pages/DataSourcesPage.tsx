@@ -127,7 +127,7 @@ function InlineConnectForm({
           cursor: submitDisabled ? 'default' : 'pointer',
         }}
       >
-        Connect
+        Подключить
       </button>
     </div>
   );
@@ -136,7 +136,7 @@ function InlineConnectForm({
 // ---------------------------------------------------------------------------
 // Generic fallback connect panel — for any backend connector that has no
 // hardcoded SOURCE_CATALOG entry (no `steps`). Without this, expanding such
-// a connector's "+ Add" card rendered nothing at all: no button, no input,
+// a connector's "+ Добавить" card rendered nothing at all: no button, no input,
 // no explanation, just an empty box (e.g. Spotify, Strava, Oura, GitHub
 // Notifications, Google Tasks, Weather, and the Apple/News local sources).
 // Branches on auth_type using the same primitives the hardcoded catalog
@@ -186,7 +186,7 @@ function GenericConnectPanel({
       return (
         <div>
           <div style={{ fontSize: 12, color: 'var(--color-text-secondary)', marginBottom: 10 }}>
-            Add one RSS or Atom feed URL per line.
+            По одной ссылке на RSS- или Atom-ленту в строке.
           </div>
           <textarea
             value={feedUrls}
@@ -200,7 +200,7 @@ function GenericConnectPanel({
             disabled={loading || disabled || feeds.length === 0}
             style={{ width: '100%', padding: 8, background: loading || disabled || feeds.length === 0 ? 'var(--color-disabled-bg)' : 'var(--color-accent-purple)', color: 'var(--color-on-accent)', border: 'none', borderRadius: 6, fontSize: 12, cursor: loading || disabled || feeds.length === 0 ? 'default' : 'pointer' }}
           >
-            {loading ? 'Connecting...' : 'Save feeds'}
+            {loading ? 'Подключение...' : 'Сохранить ленты'}
           </button>
         </div>
       );
@@ -222,7 +222,7 @@ function GenericConnectPanel({
             cursor: loading || disabled ? 'default' : 'pointer',
           }}
         >
-          {loading ? 'Connecting...' : `Connect ${displayName}`}
+          {loading ? 'Подключение...' : `Connect ${displayName}`}
         </button>
       </div>
     );
@@ -237,8 +237,8 @@ function GenericConnectPanel({
         <InlineConnectForm
           fields={connectorId === 'weather'
             ? [
-                { name: 'token', placeholder: 'OpenWeather API key', type: 'password' },
-                { name: 'location', placeholder: 'City, country (for example: Boston,US)', type: 'text' },
+                { name: 'token', placeholder: 'Ключ API OpenWeather', type: 'password' },
+                { name: 'location', placeholder: 'Город, страна (например: Moscow,RU)', type: 'text' },
               ]
             : [{ name: 'token', placeholder: `${displayName} API token`, type: 'password' }]}
           loading={loading}
@@ -254,8 +254,8 @@ function GenericConnectPanel({
     return (
       <div>
         <div style={{ fontSize: 12, color: 'var(--color-text-secondary)', marginBottom: 10 }}>
-          OAuth app credentials are already configured. Continue directly to
-          {oauthSetup.provider ? ` ${oauthSetup.provider}` : ' the provider'} sign-in.
+          Данные OAuth-приложения уже настроены. Переходите сразу к входу
+          {oauthSetup.provider ? ` ${oauthSetup.provider}` : ' провайдера'}.
         </div>
         <button
           onClick={onOAuthStart}
@@ -268,7 +268,7 @@ function GenericConnectPanel({
             cursor: loading || disabled ? 'default' : 'pointer',
           }}
         >
-          {loading ? 'Connecting...' : `Continue with ${oauthSetup.provider || displayName}`}
+          {loading ? 'Подключение...' : `Continue with ${oauthSetup.provider || displayName}`}
         </button>
       </div>
     );
@@ -283,7 +283,7 @@ function GenericConnectPanel({
           borderRadius: 6, padding: 10, marginBottom: 10,
         }}>
           <div style={{ color: 'var(--color-accent-purple)', fontSize: 10, fontWeight: 600, marginBottom: 3 }}>
-            SETUP REQUIRED
+            ТРЕБУЕТСЯ НАСТРОЙКА
           </div>
           <div style={{ fontSize: 12, marginBottom: 6 }}>{oauthSetup.setup_hint}</div>
           <a
@@ -297,7 +297,7 @@ function GenericConnectPanel({
         </div>
       )}
       <div style={{ fontSize: 12, color: 'var(--color-text-secondary)', marginBottom: 10 }}>
-        Paste the Client ID and Client Secret from the app you created above.
+        Вставьте Client ID и Client Secret приложения, которое создали выше.
       </div>
       <InlineConnectForm
         fields={[
@@ -348,7 +348,7 @@ function UploadForm({ onDone }: { onDone?: () => void }) {
       setContent('');
       onDone?.();
     } catch (err: any) {
-      setError(err.message || 'Upload failed');
+      setError(err.message || 'Не удалось загрузить');
     } finally {
       setBusy(false);
     }
@@ -379,7 +379,7 @@ function UploadForm({ onDone }: { onDone?: () => void }) {
       setTitle('');
       onDone?.();
     } catch (err: any) {
-      setError(err.message || 'Upload failed');
+      setError(err.message || 'Не удалось загрузить');
     } finally {
       setBusy(false);
     }
@@ -408,10 +408,10 @@ function UploadForm({ onDone }: { onDone?: () => void }) {
       <div style={{ display: 'flex', gap: 4, marginBottom: 10,
         background: 'var(--color-bg)', borderRadius: 6, padding: 2 }}>
         <button style={tabStyle(tab === 'paste')} onClick={() => setTab('paste')}>
-          Paste Text
+          Вставить текст
         </button>
         <button style={tabStyle(tab === 'upload')} onClick={() => setTab('upload')}>
-          Upload Files
+          Загрузить файлы
         </button>
       </div>
 
@@ -419,7 +419,7 @@ function UploadForm({ onDone }: { onDone?: () => void }) {
       <input
         value={title}
         onChange={(e) => setTitle(e.target.value)}
-        placeholder="Title (optional)"
+        placeholder="Заголовок (необязательно)"
         style={inputStyle}
       />
 
@@ -428,7 +428,7 @@ function UploadForm({ onDone }: { onDone?: () => void }) {
           <textarea
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            placeholder="Paste your text here..."
+            placeholder="Вставьте текст сюда..."
             rows={6}
             style={{
               ...inputStyle,
@@ -447,7 +447,7 @@ function UploadForm({ onDone }: { onDone?: () => void }) {
               borderRadius: 6, fontSize: 12, cursor: 'pointer',
             }}
           >
-            {busy ? 'Adding...' : 'Add to Knowledge Base'}
+            {busy ? 'Добавляю...' : 'Добавить в базу знаний'}
           </button>
         </>
       )}
@@ -479,7 +479,7 @@ function UploadForm({ onDone }: { onDone?: () => void }) {
               borderRadius: 6, fontSize: 12, cursor: 'pointer',
             }}
           >
-            {busy ? 'Uploading...' : 'Upload & Index'}
+            {busy ? 'Загружаю...' : 'Загрузить и проиндексировать'}
           </button>
         </>
       )}
@@ -567,7 +567,7 @@ function GmailOAuthAdvanced({
           textDecoration: 'underline',
         }}
       >
-        {open ? 'Hide advanced' : 'Advanced: Connect with Google OAuth'}
+        {open ? 'Скрыть дополнительно' : 'Дополнительно: подключение через Google OAuth'}
       </button>
       {open && (
         <div
@@ -580,15 +580,15 @@ function GmailOAuthAdvanced({
           }}
         >
           <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginBottom: 8 }}>
-            For developers with an existing Google Cloud project. Enable the
-            Gmail API and create a Desktop OAuth client at{' '}
+            Для разработчиков с готовым проектом в Google Cloud. Включите
+            Gmail API и создайте клиент OAuth типа Desktop в{' '}
             <a
               href="https://console.cloud.google.com/apis/credentials"
               target="_blank"
               rel="noopener noreferrer"
               style={{ color: 'var(--color-accent)', textDecoration: 'underline' }}
             >
-              Google Cloud Credentials →
+              Учётные данные Google Cloud →
             </a>{' '}
             then paste the Client ID and Client Secret below.
           </div>
@@ -617,8 +617,8 @@ function formatTimeAgo(iso: string | null | undefined): string | null {
   const t = new Date(iso).getTime();
   if (Number.isNaN(t)) return null;
   const diffSec = (Date.now() - t) / 1000;
-  if (diffSec < 30) return 'just now';
-  if (diffSec < 60) return 'less than a min ago';
+  if (diffSec < 30) return 'только что';
+  if (diffSec < 60) return 'меньше минуты назад';
   if (diffSec < 3600) {
     const m = Math.round(diffSec / 60);
     return `${m} min${m === 1 ? '' : 's'} ago`;
@@ -638,10 +638,10 @@ function formatBacklogRange(iso: string | null | undefined): string | null {
   const t = new Date(iso).getTime();
   if (Number.isNaN(t)) return null;
   const days = (Date.now() - t) / 86400_000;
-  if (days < 7) return 'past few days';
-  if (days < 30) return 'past month';
-  if (days < 90) return 'past 3 months';
-  if (days < 365) return 'past year';
+  if (days < 7) return 'последние дни';
+  if (days < 30) return 'последний месяц';
+  if (days < 90) return 'последние 3 месяца';
+  if (days < 365) return 'последний год';
   const years = Math.round(days / 365);
   return `past ${years} year${years === 1 ? '' : 's'}`;
 }
@@ -672,7 +672,7 @@ export function SyncStatusDisplay({
       await triggerSync(connectorId);
       onSyncTriggered();
     } catch (err: any) {
-      setSyncError(err.message || 'Sync failed');
+      setSyncError(err.message || 'Синхронизация не удалась');
     } finally {
       setSyncing(false);
     }
@@ -685,10 +685,10 @@ export function SyncStatusDisplay({
     return (
       <div>
         <div style={{ fontSize: 12, color: 'var(--color-warning)', marginBottom: 4 }}>
-          Disconnect pending — waiting for the active sync to stop.
+          Отключение отложено — ждём остановки активной синхронизации.
         </div>
         <div style={{ fontSize: 10.5, color: 'var(--color-text-tertiary)' }}>
-          Indexed data will be cleaned up before this source disconnects.
+          Проиндексированные данные будут удалены перед отключением этого источника.
         </div>
       </div>
     );
@@ -711,7 +711,7 @@ export function SyncStatusDisplay({
             cursor: syncing || disabled ? 'default' : 'pointer', fontWeight: 600,
             opacity: syncing || disabled ? 0.5 : 1,
           }}
-        >{syncing ? 'Retrying...' : 'Retry Sync'}</button>
+        >{syncing ? 'Повторяю...' : 'Повторить синхронизацию'}</button>
       </div>
     );
   }
@@ -731,7 +731,7 @@ export function SyncStatusDisplay({
 
   // Actively syncing — single status line + reassurance line.
   if (sync?.state === 'syncing' || syncing) {
-    const rangeLabel = backlogRange ?? 'building corpus';
+    const rangeLabel = backlogRange ?? 'собираю корпус';
     return (
       <div>
         <div style={{ fontSize: 11, color: 'var(--color-warning)', marginBottom: 4 }}>
@@ -754,11 +754,11 @@ export function SyncStatusDisplay({
   }
 
   // Idle — already has indexed items: show the corpus size + range or
-  // "complete inbox" label, plus how long ago we last refreshed it.
+  // "вся почта" label, plus how long ago we last refreshed it.
   if (totalIndexed > 0) {
     const lastSyncLabel = formatTimeAgo(sync?.last_sync);
     const rangeLabel = isComplete
-      ? 'complete inbox'
+      ? 'вся почта'
       : backlogRange;
     return (
       <div>
@@ -788,7 +788,7 @@ export function SyncStatusDisplay({
               cursor: syncing || disabled ? 'default' : 'pointer',
               opacity: syncing || disabled ? 0.5 : 1,
             }}
-          >{syncing ? '...' : 'Re-sync'}</button>
+          >{syncing ? '...' : 'Синхронизировать снова'}</button>
         </div>
         {syncError && (
           <div style={{ fontSize: 11, color: 'var(--color-error)', marginTop: 4 }}>
@@ -807,7 +807,7 @@ export function SyncStatusDisplay({
         <span style={{ fontSize: 12, color: 'var(--color-text-tertiary)' }}>
           {hasSynced
             ? `Synced — 0 ${unitLabel} found`
-            : 'Connected — not synced yet'}
+            : 'Подключено — ещё не синхронизировано'}
         </span>
         <button
           onClick={handleSync}
@@ -819,7 +819,7 @@ export function SyncStatusDisplay({
             cursor: syncing || disabled ? 'default' : 'pointer', fontWeight: 600,
             opacity: syncing || disabled ? 0.5 : 1,
           }}
-        >{syncing ? 'Syncing...' : hasSynced ? 'Re-sync' : 'Sync Now'}</button>
+        >{syncing ? 'Синхронизирую...' : hasSynced ? 'Синхронизировать снова' : 'Синхронизировать'}</button>
       </div>
       {hasSynced && connectorId === 'slack' && (
         <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)', marginTop: 4 }}>
@@ -937,7 +937,7 @@ function DataSourcesSection() {
       if (!(err instanceof DOMException && err.name === 'AbortError')) {
         setDisconnectError({
           id,
-          message: err instanceof Error ? err.message : 'Disconnect failed',
+          message: err instanceof Error ? err.message : 'Не удалось отключить',
         });
       }
     } finally {
@@ -952,7 +952,7 @@ function DataSourcesSection() {
     if (loading || disconnectAbortRef.current) return;
     setLoading(true);
     setConnectingId(id);
-    setConnectStage('Connecting...');
+    setConnectStage('Подключение...');
     setConnectError('');
     try {
       const resp = req === null ? null : await connectSource(id, req);
@@ -964,11 +964,11 @@ function DataSourcesSection() {
       // and wait for the callback to flip the connector to connected. Without
       // this the connector would stay "pending" forever — the exact #512 bug.
       if (req === null || resp?.status === 'oauth_required') {
-        setConnectStage('Opening provider sign-in...');
+        setConnectStage('Открываю вход у провайдера...');
         await startServerOAuth(id, resp?.oauth_start);
       }
 
-      setConnectStage('Connected! Starting sync...');
+      setConnectStage('Подключено! Начинаю синхронизацию...');
 
       // Wait for connector to show as connected
       for (let i = 0; i < 20; i++) {
@@ -985,11 +985,11 @@ function DataSourcesSection() {
           })));
           break;
         }
-        setConnectStage(i < 5 ? 'Authenticating...' : 'Waiting for connection...');
+        setConnectStage(i < 5 ? 'Аутентификация...' : 'Ожидание подключения...');
       }
 
       // Trigger sync
-      setConnectStage('Syncing data...');
+      setConnectStage('Синхронизирую данные...');
       try {
         await triggerSync(id);
       } catch { /* sync may already be running */ }
@@ -1000,9 +1000,9 @@ function DataSourcesSection() {
       loadConnectors();
       loadSyncStatuses();
     } catch (err: any) {
-      let errorMsg = err.message || 'Connection failed';
+      let errorMsg = err.message || 'Не удалось подключиться';
       if (id === 'gmail_imap' && (errorMsg.includes('auth') || errorMsg.includes('credentials') || errorMsg.includes('LOGIN'))) {
-        errorMsg = 'Invalid credentials — make sure you\'re using an App Password (16 characters), not your regular Gmail password.';
+        errorMsg = 'Неверные данные для входа — используйте пароль приложения (16 символов), а не обычный пароль Gmail.';
       }
       setConnectError(errorMsg);
       setConnectStage('');
@@ -1040,7 +1040,7 @@ function DataSourcesSection() {
   const connected = unifiedConnectors.filter((c) => c.connected);
   const notConnectedBase = unifiedConnectors.filter((c) => !c.connected);
   // Always show the upload card in the not-connected list (it has no backend connector)
-  const uploadEntry = { connector_id: 'upload', display_name: 'Upload / Paste', connected: false, chunks: 0, auth_type: 'local' };
+  const uploadEntry = { connector_id: 'upload', display_name: 'Загрузка / вставка', connected: false, chunks: 0, auth_type: 'local' };
   const notConnected = notConnectedBase.some((c) => c.connector_id === 'upload')
     ? notConnectedBase
     : [...notConnectedBase, uploadEntry];
@@ -1051,7 +1051,7 @@ function DataSourcesSection() {
       <div className="flex flex-col gap-5">
         <section>
           <div className="hud-label mb-2" style={{ color: 'var(--color-text-tertiary)' }}>
-            Loading sources…
+            Загружаю источники…
           </div>
           <div className="flex flex-col gap-2">
             {[0, 1, 2, 3].map((i) => (
@@ -1134,8 +1134,8 @@ function DataSourcesSection() {
                     }}
                   >
                     {disconnectingId === c.connector_id
-                      ? sync?.state === 'stopping' ? 'Cleaning up…' : 'Disconnecting…'
-                      : sync?.state === 'stopping' ? 'Finish disconnect' : 'Disconnect'}
+                      ? sync?.state === 'stopping' ? 'Очищаю…' : 'Отключаю…'
+                      : sync?.state === 'stopping' ? 'Завершить отключение' : 'Отключить'}
                   </button>
                 </div>
               </div>
@@ -1180,11 +1180,11 @@ function DataSourcesSection() {
                       {meta?.display_name ?? c.display_name}
                     </div>
                     <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginTop: 2 }}>
-                      {meta?.description ?? 'Not connected'}
+                      {meta?.description ?? 'Не подключено'}
                     </div>
                   </div>
                   <span style={{ color: 'var(--color-text-secondary)', fontSize: 12, fontWeight: 500 }}>
-                    {isExpanded ? '× Close' : '+ Add'}
+                    {isExpanded ? '× Закрыть' : '+ Добавить'}
                   </span>
                 </div>
 
@@ -1220,7 +1220,7 @@ function DataSourcesSection() {
                             rel="noopener noreferrer"
                             style={{ color: 'var(--color-accent)', fontSize: 11, textDecoration: 'underline' }}
                           >
-                            {step.urlLabel || 'Open'} &rarr;
+                            {step.urlLabel || 'Открыть'} &rarr;
                           </a>
                         )}
                       </div>
@@ -1275,7 +1275,7 @@ function DataSourcesSection() {
                         }}>
                           <div style={{
                             height: '100%', borderRadius: 2, background: 'var(--color-warning)',
-                            width: connectStage.includes('Sync') ? '75%' : connectStage.includes('Connected') ? '50%' : '25%',
+                            width: connectStage.includes('Синхронизирую') ? '75%' : connectStage.includes('Подключено') ? '50%' : '25%',
                             transition: 'width 0.5s ease',
                           }} />
                         </div>
@@ -1351,23 +1351,23 @@ const MESSAGING_CHANNELS: MessagingChannelConfig[] = [
     type: 'slack',
     name: 'Slack',
     icon: '#',
-    description: 'DM your agent in any Slack workspace',
+    description: 'Пишите агенту в личку в любом рабочем пространстве Slack',
     setupSteps: [
-      '1. Go to api.slack.com/apps \u2192 click "Create New App" \u2192 choose "From an app manifest"',
-      '2. Select your workspace. When asked for the manifest format, choose JSON. Then paste the manifest below (click "Copy" to copy it):',
+      '1. Откройте api.slack.com/apps \u2192 нажмите "Create New App" \u2192 выберите "From an app manifest"',
+      '2. Выберите рабочее пространство. На вопрос о формате манифеста выберите JSON. Затем вставьте манифест ниже (нажмите "Copy", чтобы скопировать):',
       'COPYABLE:{"display_information":{"name":"Ultron"},"features":{"app_home":{"home_tab_enabled":true,"messages_tab_enabled":true,"messages_tab_read_only_enabled":false},"bot_user":{"display_name":"Ultron","always_online":true}},"oauth_config":{"scopes":{"bot":["chat:write","im:write","im:read","im:history","mpim:read","mpim:history","users:read","channels:read","channels:history","channels:join","groups:read","groups:history","app_mentions:read"]}},"settings":{"event_subscriptions":{"bot_events":["message.im"]},"socket_mode_enabled":true}}',
-      '3. Click "Next" \u2192 review the summary \u2192 click "Create". Then go to "Install App" in the left sidebar \u2192 click "Install to Workspace" \u2192 click "Allow"',
-      '4. In the left sidebar, click "OAuth & Permissions". Copy the "Bot User OAuth Token" (starts with xoxb-...)',
+      '3. Нажмите "Next" \u2192 проверьте сводку \u2192 нажмите "Create". Затем откройте "Install App" в левой панели \u2192 нажмите "Install to Workspace" \u2192 нажмите "Allow"',
+      '4. В левой панели откройте "OAuth & Permissions". Скопируйте "Bot User OAuth Token" (начинается с xoxb-...)',
       '5. In the left sidebar, click "Basic Information" \u2192 scroll to "App-Level Tokens" \u2192 click "Generate Token and Scopes" \u2192 name it "socket" \u2192 click "Add Scope" \u2192 select "connections:write" \u2192 click "Generate" \u2192 copy the token (starts with xapp-...)',
-      '6. (Optional) Still in "Basic Information", scroll to "Display Information" \u2192 upload the Ultron icon as the app icon',
-      '7. Paste both tokens below and click Connect',
+      '6. (Необязательно) В разделе "Basic Information" прокрутите до "Display Information" \u2192 загрузите иконку Ultron как иконку приложения',
+      '7. Вставьте оба токена ниже и нажмите «Подключить»',
     ],
     fields: [
-      { key: 'bot_token', label: 'Bot Token', placeholder: 'xoxb-...', type: 'password', required: true },
-      { key: 'app_token', label: 'App Token', placeholder: 'xapp-...', type: 'password', required: true },
+      { key: 'bot_token', label: 'Токен бота', placeholder: 'xoxb-...', type: 'password', required: true },
+      { key: 'app_token', label: 'Токен приложения', placeholder: 'xapp-...', type: 'password', required: true },
     ],
-    activeLabel: () => 'Connected to Slack',
-    howToUse: () => 'Open Slack and DM @Ultron to talk to your agent.',
+    activeLabel: () => 'Подключено к Slack',
+    howToUse: () => 'Откройте Slack и напишите @Ultron, чтобы поговорить с агентом.',
   },
 ];
 
@@ -1425,7 +1425,7 @@ function SendBlueSection({
           <div style={{ flex: 1 }}>
             <div style={{ fontWeight: 600, fontSize: 13 }}>iMessage + SMS</div>
             <div style={{ fontSize: 11, color: 'var(--color-success)' }}>
-              Active &mdash; text {(cfg.phone_number as string) || 'your number'} to chat
+              Active &mdash; text {(cfg.phone_number as string) || 'ваш номер'} to chat
             </div>
           </div>
           <button
@@ -1445,7 +1445,7 @@ function SendBlueSection({
             padding: '8px 14px', fontSize: 11,
             color: 'var(--color-text-secondary)',
           }}>
-            Webhook: {health.webhook_registered ? 'registered' : 'not registered'}
+            Webhook: {health.webhook_registered ? 'registered' : 'не зарегистрирован'}
             {health.phone_number && ` \u2022 ${health.phone_number}`}
           </div>
         )}
@@ -1463,11 +1463,11 @@ function SendBlueSection({
   // Not active — setup wizard
   const steps = [
     {
-      title: 'Get SendBlue API keys',
+      title: 'Получить ключи API SendBlue',
       content: (
         <div>
           <div style={{ fontSize: 12, marginBottom: 8 }}>
-            SendBlue lets your agent send and receive iMessages and SMS. You need an account and API credentials.
+            SendBlue позволяет агенту отправлять и принимать iMessage и SMS. Нужны аккаунт и учётные данные API.
           </div>
           <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
             <a
@@ -1490,35 +1490,35 @@ function SendBlueSection({
             </a>
           </div>
           <div style={{ fontSize: 11, color: 'var(--color-text-secondary)', marginBottom: 6 }}>
-            Copy the "API Key" and "API Secret" from the credentials page and paste them below.
+            Copy the "Ключ API" and "Секрет API" from the credentials page and paste them below.
           </div>
           <input value={apiKey} onChange={(e) => setApiKey(e.target.value)}
-            placeholder="API Key" style={{ ...inputStyle, marginTop: 4 }} />
+            placeholder="Ключ API" style={{ ...inputStyle, marginTop: 4 }} />
           <input value={apiSecret} onChange={(e) => setApiSecret(e.target.value)}
-            placeholder="API Secret" type="password" style={{ ...inputStyle, marginTop: 4 }} />
+            placeholder="Секрет API" type="password" style={{ ...inputStyle, marginTop: 4 }} />
         </div>
       ),
       canAdvance: apiKey.trim() && apiSecret.trim(),
     },
     {
-      title: 'Enter your phone number',
+      title: 'Введите номер телефона',
       content: (
         <div>
           <div style={{ fontSize: 12, marginBottom: 8 }}>
-            Which phone number should SendBlue use? This is the number people will text to reach your agent.
+            Какой номер использовать для SendBlue? На него люди будут писать вашему агенту.
           </div>
           <input value={phone} onChange={(e) => setPhone(e.target.value)}
-            placeholder="+1XXXXXXXXXX" style={inputStyle} />
+            placeholder="+7XXXXXXXXXX" style={inputStyle} />
         </div>
       ),
       canAdvance: phone.trim().length >= 10,
     },
     {
-      title: 'Set up webhook (ngrok tunnel)',
+      title: 'Настроить вебхук (туннель ngrok)',
       content: (
         <div>
           <div style={{ fontSize: 12, marginBottom: 8 }}>
-            SendBlue needs a public URL to send incoming messages to your local server. Use ngrok to create a tunnel.
+            SendBlue нужен публичный адрес, чтобы передавать входящие сообщения на ваш локальный сервер. Создайте туннель через ngrok.
           </div>
           <div style={{
             fontSize: 11, lineHeight: 1.6,
@@ -1528,9 +1528,9 @@ function SendBlueSection({
             borderRadius: 6,
             borderLeft: '3px solid var(--color-accent, var(--color-accent-purple))',
           }}>
-            <div><strong>1.</strong> Open a terminal and run: <code style={{ color: 'var(--color-accent)', background: 'var(--color-bg)', padding: '1px 4px', borderRadius: 3 }}>ngrok http 8000</code></div>
+            <div><strong>1.</strong> Откройте терминал и выполните: <code style={{ color: 'var(--color-accent)', background: 'var(--color-bg)', padding: '1px 4px', borderRadius: 3 }}>ngrok http 8000</code></div>
             <div style={{ marginTop: 4 }}><strong>2.</strong> Copy the <code style={{ color: 'var(--color-accent)', background: 'var(--color-bg)', padding: '1px 4px', borderRadius: 3 }}>https://</code> forwarding URL (e.g. https://abc123.ngrok.io)</div>
-            <div style={{ marginTop: 4 }}><strong>3.</strong> Paste it below and click "Register Webhook"</div>
+            <div style={{ marginTop: 4 }}><strong>3.</strong> Paste it below and click "Зарегистрировать вебхук"</div>
           </div>
           <div style={{ display: 'flex', gap: 6 }}>
             <input
@@ -1550,24 +1550,24 @@ function SendBlueSection({
                 opacity: !webhookUrl.trim() || webhookStatus === 'registering' ? 0.5 : 1,
               }}
             >
-              {webhookStatus === 'registering' ? 'Registering...'
-                : webhookStatus === 'done' ? 'Registered!'
-                : webhookStatus === 'error' ? 'Retry'
-                : 'Register Webhook'}
+              {webhookStatus === 'registering' ? 'Регистрирую...'
+                : webhookStatus === 'done' ? 'Зарегистрировано!'
+                : webhookStatus === 'error' ? 'Повторить'
+                : 'Зарегистрировать вебхук'}
             </button>
           </div>
           {webhookStatus === 'done' && (
             <div style={{ fontSize: 11, color: 'var(--color-success)', marginTop: 6 }}>
-              Webhook registered! Incoming texts will be forwarded to your agent.
+              Вебхук зарегистрирован! Входящие сообщения будут пересылаться агенту.
             </div>
           )}
           {webhookStatus === 'error' && (
             <div style={{ fontSize: 11, color: 'var(--color-error)', marginTop: 6 }}>
-              Failed to register webhook. Check your ngrok URL and SendBlue credentials.
+              Не удалось зарегистрировать вебхук. Проверьте адрес ngrok и данные SendBlue.
             </div>
           )}
           <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)', marginTop: 8 }}>
-            Don't have ngrok? <a href="https://ngrok.com/download" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-accent)', textDecoration: 'underline' }}>Download it free</a>. You can also skip this step and register the webhook later.
+            Don't have ngrok? <a href="https://ngrok.com/download" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-accent)', textDecoration: 'underline' }}>Скачать бесплатно</a>. You can also skip this step and register the webhook later.
           </div>
         </div>
       ),
@@ -1600,7 +1600,7 @@ function SendBlueSection({
       setWebhookUrl('');
       setWebhookStatus('idle');
     } catch (err: any) {
-      setError(err.message || 'Failed to connect');
+      setError(err.message || 'Не удалось подключиться');
     } finally {
       setLoading(false);
     }
@@ -1624,11 +1624,11 @@ function SendBlueSection({
         <div style={{ flex: 1 }}>
           <div style={{ fontWeight: 600, fontSize: 13 }}>iMessage + SMS (SendBlue)</div>
           <div style={{ fontSize: 11, color: 'var(--color-text-secondary)' }}>
-            Let people text your agent from any phone
+            Пусть люди пишут вашему агенту с любого телефона
           </div>
         </div>
         <span style={{ color: 'var(--color-accent-purple)', fontSize: 11, fontWeight: 500 }}>
-          {step >= 0 ? 'Set Up' : '+ Add'}
+          {step >= 0 ? 'Настроить' : '+ Добавить'}
         </span>
       </div>
 
@@ -1667,7 +1667,7 @@ function SendBlueSection({
                   border: '1px solid var(--color-border)',
                   borderRadius: 5, cursor: 'pointer',
                 }}
-              >Back</button>
+              >Назад</button>
             )}
             {step < steps.length - 1 ? (
               <button
@@ -1680,7 +1680,7 @@ function SendBlueSection({
                   cursor: 'pointer', fontWeight: 600,
                   opacity: steps[step]?.canAdvance ? 1 : 0.5,
                 }}
-              >Next</button>
+              >Далее</button>
             ) : (
               <button
                 onClick={handleFinish}
@@ -1692,7 +1692,7 @@ function SendBlueSection({
                   cursor: 'pointer', fontWeight: 600,
                   opacity: loading || !steps[step]?.canAdvance ? 0.5 : 1,
                 }}
-              >{loading ? 'Connecting...' : 'Connect'}</button>
+              >{loading ? 'Подключение...' : 'Подключить'}</button>
             )}
           </div>
         </div>
@@ -1791,7 +1791,7 @@ function MessagingSection({ agentId }: { agentId: string }) {
                     background: 'color-mix(in srgb, var(--color-success) 22%, transparent)', color: 'var(--color-success)',
                     padding: '2px 8px', borderRadius: 10,
                     fontSize: 10, fontWeight: 600,
-                  }}>Active</span>
+                  }}>Активно</span>
                   <button
                     onClick={() => handleRemove(binding.id)}
                     style={{
@@ -1810,7 +1810,7 @@ function MessagingSection({ agentId }: { agentId: string }) {
                     color: 'var(--color-on-accent)', border: 'none', borderRadius: 5,
                     cursor: 'pointer', fontWeight: 600,
                   }}
-                >{isSetup ? 'Cancel' : 'Set Up'}</button>
+                >{isSetup ? 'Отмена' : 'Настроить'}</button>
               )}
             </div>
 
@@ -1900,7 +1900,7 @@ function MessagingSection({ agentId }: { agentId: string }) {
                     cursor: 'pointer', fontWeight: 600,
                     opacity: loading || !canConnect ? 0.5 : 1, marginTop: 4,
                   }}
-                >{loading ? 'Connecting...' : 'Connect'}</button>
+                >{loading ? 'Подключение...' : 'Подключить'}</button>
               </div>
             )}
           </div>
@@ -1943,7 +1943,7 @@ function MemorySection() {
       .then((s) => { setStats(s); setStatsError(''); })
       .catch((error: unknown) => {
         setStats(null);
-        setStatsError(error instanceof Error && error.message ? error.message : 'Could not reach memory backend');
+        setStatsError(error instanceof Error && error.message ? error.message : 'Нет связи с движком памяти');
       });
   }, []);
 
@@ -1973,7 +1973,7 @@ function MemorySection() {
     if (isTauri()) {
       try {
         const { open } = await import('@tauri-apps/plugin-dialog');
-        const selected = await open({ directory: true, multiple: false, title: 'Select folder to index' });
+        const selected = await open({ directory: true, multiple: false, title: 'Выберите папку для индексации' });
         if (selected) setIndexPath(selected as string);
         return;
       } catch {
@@ -2005,7 +2005,7 @@ function MemorySection() {
       setIndexPath('');
       loadStats();
     } catch (err: any) {
-      setIndexError(err.message || 'Indexing failed');
+      setIndexError(err.message || 'Не удалось проиндексировать');
     } finally {
       setIndexing(false);
     }
@@ -2018,11 +2018,11 @@ function MemorySection() {
     setStoreError('');
     try {
       await storeMemory(storeContent.trim());
-      setStoreResult('Stored successfully');
+      setStoreResult('Сохранено');
       setStoreContent('');
       loadStats();
     } catch (err: any) {
-      setStoreError(err.message || 'Failed to store');
+      setStoreError(err.message || 'Не удалось сохранить');
     } finally {
       setStoring(false);
     }
@@ -2047,18 +2047,18 @@ function MemorySection() {
               <Brain size={18} style={{ color: 'var(--color-accent-purple)' }} />
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>Memory Backend</h3>
+              <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>Движок памяти</h3>
               {statsError ? (
                 <div className="mt-0.5">
                   <p role="alert" className="text-xs break-words" style={{ color: 'var(--color-error)' }}>{statsError}</p>
                   <button
                     type="button"
                     onClick={loadStats}
-                    aria-label="Retry memory backend status"
+                    aria-label="Повторить проверку движка памяти"
                     className="text-xs underline cursor-pointer mt-1"
                     style={{ color: 'var(--color-accent)' }}
                   >
-                    Retry
+                    Повторить
                   </button>
                 </div>
               ) : stats ? (
@@ -2071,7 +2071,7 @@ function MemorySection() {
                   </span>
                 </div>
               ) : (
-                <p className="text-xs mt-0.5" style={{ color: 'var(--color-text-tertiary)' }}>Connecting...</p>
+                <p className="text-xs mt-0.5" style={{ color: 'var(--color-text-tertiary)' }}>Подключение...</p>
               )}
             </div>
           </div>
@@ -2095,7 +2095,7 @@ function MemorySection() {
       >
         <div className="flex items-center gap-2 mb-3">
           <Search size={14} style={{ color: 'var(--color-accent-purple)' }} />
-          <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>Search Memory</h3>
+          <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>Поиск по памяти</h3>
         </div>
         <div className="flex gap-2">
           <div className="flex-1 relative">
@@ -2103,7 +2103,7 @@ function MemorySection() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') handleSearch(); }}
-              placeholder="What are you looking for?"
+              placeholder="Что ищете?"
               className="w-full text-sm px-3 py-2 rounded-lg outline-none transition-colors"
               style={{
                 background: 'var(--color-bg)',
@@ -2123,7 +2123,7 @@ function MemorySection() {
             }}
           >
             {searching ? <Loader2 size={13} className="animate-spin" /> : <Search size={13} />}
-            {searching ? 'Searching' : 'Search'}
+            {searching ? 'Ищу' : 'Найти'}
           </button>
         </div>
 
@@ -2131,7 +2131,7 @@ function MemorySection() {
         {searchDone && searchResults.length === 0 && (
           <div className="flex flex-col items-center py-6 gap-2">
             <Search size={20} style={{ color: 'var(--color-text-tertiary)', opacity: 0.4 }} />
-            <p className="text-xs" style={{ color: 'var(--color-text-tertiary)' }}>No matching memories found</p>
+            <p className="text-xs" style={{ color: 'var(--color-text-tertiary)' }}>Ничего не найдено</p>
           </div>
         )}
         {searchResults.length > 0 && (
@@ -2184,10 +2184,10 @@ function MemorySection() {
         >
           <div className="flex items-center gap-2 mb-3">
             <FolderOpen size={14} style={{ color: 'var(--color-accent-purple)' }} />
-            <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>Index Folder</h3>
+            <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>Проиндексировать папку</h3>
           </div>
           <p className="text-xs mb-3" style={{ color: 'var(--color-text-tertiary)' }}>
-            Scan a folder and index all supported files into memory.
+            Просканировать папку и проиндексировать все поддерживаемые файлы в память.
           </p>
           <div className="flex gap-2 mb-2">
             <input
