@@ -26,8 +26,8 @@ export const visionFrame: { grab: () => string | null } = { grab: () => null };
 // The two gestures. A gesture counts once it is seen in 4 of the last 6 frames with
 // score >= 0.6 from a hand close to the camera, then held for `hold` ms.
 const GESTURES: Record<string, { action: VisionGesture; label: string; done: string; hold: number; whenBusy: boolean }> = {
-  Open_Palm: { action: 'stop', label: '✋ Hold to stop', done: 'Stopped', hold: 600, whenBusy: true },
-  Pointing_Up: { action: 'ask', label: '☝ Hold to ask', done: 'Looking…', hold: 900, whenBusy: false },
+  Open_Palm: { action: 'stop', label: '✋ Удерживайте, чтобы остановить', done: 'Остановлено', hold: 600, whenBusy: true },
+  Pointing_Up: { action: 'ask', label: '☝ Удерживайте, чтобы спросить', done: 'Смотрю…', hold: 900, whenBusy: false },
 };
 const TIPS = [4, 8, 12, 16, 20];
 
@@ -130,7 +130,7 @@ export function VisionMode({
         const st = w.document.createElement('style');
         st.textContent = PIP_CSS;
         w.document.head.append(st);
-        w.document.title = 'Ultron vision';
+        w.document.title = 'Зрение Ultron';
         w.addEventListener('pagehide', () => {
           setPip(null);
           setFloat('none');
